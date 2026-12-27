@@ -22,6 +22,21 @@ export default function Movimientos({ datos, onEliminar, onEditar, onImportar })
     return r
   }, [datos, filMes, filTipo, filCat, buscar])
 
+  const resumen = useMemo(() => {
+    const totGasto = filtrados.filter(d => d.tipo === 'gasto').reduce((a, d) => a + d.importe, 0)
+    const totIngreso = filtrados.filter(d => d.tipo === 'ingreso').reduce((a, d) => a + d.importe, 0)
+    const hayGasto = totGasto > 0
+    const hayIngreso = totIngreso > 0
+
+    if (hayGasto && hayIngreso) {
+      const balance = totIngreso - totGasto
+      return { label: 'Balance', valor: Math.abs(balance), tipo: balance >= 0 ? 'ingreso' : 'gasto' }
+    }
+    if (hayIngreso) return { label: 'Total ingresos', valor: totIngreso, tipo: 'ingreso' }
+    if (hayGasto)   return { label: 'Total gastos', valor: totGasto, tipo: 'gasto' }
+    return { label: 'Total', valor: 0, tipo: null }
+  }, [filtrados])
+
   function empezarEdicion(m) {
     setEditId(m.id)
     setEditRow({ ...m })
@@ -103,7 +118,8 @@ export default function Movimientos({ datos, onEliminar, onEditar, onImportar })
         </div>
       </div>
 
-      <Card style={{ padding: 0, overflow: 'hidden' }}>
+      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+      <Card style={{ padding: 0, overflow: 'hidden', flex: 1, minWidth: 0 }}>
         {filtrados.length === 0 ? <Empty text="Sin movimientos para estos filtros." /> : (
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <thead>
@@ -167,6 +183,22 @@ export default function Movimientos({ datos, onEliminar, onEditar, onImportar })
           </table>
         )}
       </Card>
+
+      <Card style={{ width: 200, flexShrink: 0, padding: 20 }}>
+        <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 10 }}>
+          {resumen.label}
+        </div>
+        <div style={{
+          fontFamily: "'IBM Plex Mono',monospace", fontSize: 24, fontWeight: 600,
+          color: resumen.tipo === 'gasto' ? '#f05c5c' : resumen.tipo === 'ingreso' ? '#52c98a' : '#5a5a5a',
+        }}>
+          {resumen.tipo === 'gasto' ? '−' : resumen.tipo === 'ingreso' ? '+' : ''} ${fmtNum(resumen.valor)}
+        </div>
+        <div style={{ fontSize: 11, color: '#5a5a5a', marginTop: 10 }}>
+          {filtrados.length} movimiento{filtrados.length !== 1 ? 's' : ''}
+        </div>
+      </Card>
+      </div>
     </div>
   )
 }
