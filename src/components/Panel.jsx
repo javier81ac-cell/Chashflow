@@ -34,6 +34,13 @@ export default function Panel({ datos }) {
   const [dolarData, setDolarData] = useState(null)
   const [dolarError, setDolarError] = useState(false)
 
+  const [ocultar, setOcultar] = useState(() => {
+    try { return localStorage.getItem('mf_panel_ocultar_cifras') === '1' } catch { return false }
+  })
+  useEffect(() => {
+    try { localStorage.setItem('mf_panel_ocultar_cifras', ocultar ? '1' : '0') } catch {}
+  }, [ocultar])
+
   useEffect(() => {
     getDolarHistoricoMensual().then(d => { if (d) setDolarData(d); else setDolarError(true) })
   }, [])
@@ -137,16 +144,29 @@ export default function Panel({ datos }) {
           <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Panel</h1>
           <p style={{ color: '#5a5a5a', fontSize: 13 }}>Resumen financiero</p>
         </div>
-        <Select value={mes} onChange={e => setMes(e.target.value)} style={{ width: 'auto' }}>
-          {meses.map(m => <option key={m} value={m}>{mesLabel(m)}</option>)}
-        </Select>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+          <button
+            onClick={() => setOcultar(o => !o)}
+            title={ocultar ? 'Mostrar cifras' : 'Ocultar cifras'}
+            style={{
+              background: 'none', border: '1px solid #2a2a2a', borderRadius: 7,
+              width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              cursor: 'pointer', fontSize: 16, color: '#5a5a5a',
+            }}
+          >
+            {ocultar ? '🙈' : '👁️'}
+          </button>
+          <Select value={mes} onChange={e => setMes(e.target.value)} style={{ width: 'auto' }}>
+            {meses.map(m => <option key={m} value={m}>{mesLabel(m)}</option>)}
+          </Select>
+        </div>
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 12, marginBottom: 24 }}>
-        <MetricCard label="Ingresos"    value={`$${fmtNum(ingresos)}`} color="green" />
-        <MetricCard label="Gastos"      value={`$${fmtNum(gastos)}`}   color="red" />
-        <MetricCard label="Ahorro"      value={`$${fmtNum(ahorro)}`}   color={ahorro >= 0 ? 'green' : 'red'} />
-        <MetricCard label="Tasa ahorro" value={`${pct}%`} sub="meta: 20%" color={pct >= 20 ? 'accent' : pct >= 10 ? 'green' : 'red'} />
+        <MetricCard label="Ingresos"    value={ocultar ? '********' : `$${fmtNum(ingresos)}`} color="green" />
+        <MetricCard label="Gastos"      value={ocultar ? '********' : `$${fmtNum(gastos)}`}   color="red" />
+        <MetricCard label="Ahorro"      value={ocultar ? '********' : `$${fmtNum(ahorro)}`}   color={ahorro >= 0 ? 'green' : 'red'} />
+        <MetricCard label="Tasa ahorro" value={ocultar ? '****' : `${pct}%`} sub="meta: 20%" color={pct >= 20 ? 'accent' : pct >= 10 ? 'green' : 'red'} />
       </div>
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 14 }}>
