@@ -18,7 +18,10 @@ export default function Movimientos({ datos, onEliminar, onEditar, onImportar })
     if (filMes)  r = r.filter(d => d.fecha.startsWith(filMes))
     if (filTipo) r = r.filter(d => d.tipo === filTipo)
     if (filCat)  r = r.filter(d => d.cat === filCat)
-    if (buscar)  r = r.filter(d => (d.desc || '').toLowerCase().includes(buscar.toLowerCase()) || d.cat.toLowerCase().includes(buscar.toLowerCase()))
+    if (buscar) {
+      const q = buscar.toLowerCase()
+      r = r.filter(d => String(d.desc || '').toLowerCase().includes(q) || String(d.cat || '').toLowerCase().includes(q))
+    }
     return r
   }, [datos, filMes, filTipo, filCat, buscar])
 
