@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react'
 import { Card, Btn, Spinner, Field, Input, Select } from './UI'
-import { CATS_GASTO, CATS_INGRESO, today } from '../lib/constants'
+import { CATS_GASTO, CATS_INGRESO, today, normalizarFechaDisplay } from '../lib/constants'
 
 const ESTADOS = { IDLE: 'idle', SCANNING: 'scanning', RESULTADO: 'resultado', GUARDANDO: 'guardando' }
 
@@ -20,10 +20,14 @@ function comprimirImagen(dataUrl, maxWidth = 1600) {
 }
 
 // Un movimiento existente "coincide" con uno precargado si tiene la misma fecha y el mismo importe.
+// Las fechas guardadas a veces vuelven del backend en formatos distintos (viejo bug de
+// autoconversión de Sheets), así que se normalizan ambas antes de comparar; el importe se
+// compara con una tolerancia chica para evitar falsos negativos por redondeo de punto flotante.
 function buscarCoincidencias(m, datos) {
   const importe = parseFloat(m.importe)
-  if (!m.fecha || isNaN(importe)) return []
-  return datos.filter(d => d.fecha === m.fecha && Number(d.importe) === importe)
+  const fecha = normalizarFechaDisplay(m.fecha)
+  if (!m.fecha || isNaN(importe) || !fecha) return []
+  return datos.filter(d => normalizarFechaDisplay(d.fecha) === fecha && Math.abs(Number(d.importe) - importe) < 0.01)
 }
 
 export default function ScanTicket({ onAgregar, datos = [] }) {
