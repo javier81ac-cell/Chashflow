@@ -1,6 +1,6 @@
 import React, { useState, useRef } from 'react'
 import { Card, Btn, Spinner, Field, Input, Select } from './UI'
-import { CATS_GASTO, today } from '../lib/constants'
+import { CATS_GASTO, CATS_INGRESO, today } from '../lib/constants'
 
 const ESTADOS = { IDLE: 'idle', SCANNING: 'scanning', RESULTADO: 'resultado', GUARDANDO: 'guardando' }
 
@@ -19,7 +19,14 @@ function comprimirImagen(dataUrl, maxWidth = 1600) {
   })
 }
 
-export default function ScanTicket({ onAgregar }) {
+// Un movimiento existente "coincide" con uno precargado si tiene la misma fecha y el mismo importe.
+function buscarCoincidencias(m, datos) {
+  const importe = parseFloat(m.importe)
+  if (!m.fecha || isNaN(importe)) return []
+  return datos.filter(d => d.fecha === m.fecha && Number(d.importe) === importe)
+}
+
+export default function ScanTicket({ onAgregar, datos = [] }) {
   const [estado, setEstado]         = useState(ESTADOS.IDLE)
   const [preview, setPreview]       = useState(null)
   const [movimientos, setMovimientos] = useState([])
@@ -57,9 +64,10 @@ export default function ScanTicket({ onAgregar }) {
       const j = await r.json()
       if (!j.ok) { setError(j.error || 'Error al procesar.'); setEstado(ESTADOS.IDLE); return }
 
-      // Inicializar todos como seleccionados
+      // Inicializar seleccionados: destildado por defecto si ya existe un movimiento
+      // con la misma fecha y el mismo importe (posible duplicado).
       const sel = {}
-      j.movimientos.forEach((_, i) => sel[i] = true)
+      j.movimientos.forEach((m, i) => { sel[i] = buscarCoincidencias(m, datos).length === 0 })
       setMovimientos(j.movimientos)
       setSeleccionados(sel)
       setEstado(ESTADOS.RESULTADO)
@@ -119,6 +127,8 @@ export default function ScanTicket({ onAgregar }) {
   function handleReintentar() { setEstado(ESTADOS.IDLE); setPreview(null); setMovimientos([]); setError('') }
 
   const selCount = Object.values(seleccionados).filter(Boolean).length
+  const coincidencias = movimientos.map(m => buscarCoincidencias(m, datos))
+  const hayCoincidencias = coincidencias.some(c => c.length > 0)
 
   return (
     <div style={{ animation: 'fadeUp .3s ease' }}>
@@ -208,6 +218,44 @@ export default function ScanTicket({ onAgregar }) {
   </Btn>
 </div>
 
+          {/* Aviso + grilla de posibles duplicados */}
+          {hayCoincidencias && (
+            <Card style={{ padding: '14px 16px', marginBottom: 14, borderColor: '#4a3a1a' }}>
+              <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#e0b84a', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 10 }}>
+                ⚠ Posibles duplicados (misma fecha y mismo importe que un movimiento ya cargado)
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 6 }}>
+                <div>Se va a cargar</div>
+                <div>Ya existe en la base</div>
+              </div>
+              {movimientos.map((m, i) => {
+                const matches = coincidencias[i]
+                if (!matches.length) return null
+                return (
+                  <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, padding: '8px 0', borderTop: '1px solid #2a2419' }}>
+                    <div style={{ fontSize: 12 }}>
+                      <span style={{ color: '#5a5a5a' }}>{m.fecha}</span>{' '}
+                      <span>{m.descripcion || '(sin descripción)'}</span>{' '}
+                      <span style={{ color: '#f05c5c', fontFamily: "'IBM Plex Mono',monospace" }}>− ${Number(m.importe).toLocaleString('es-AR')}</span>
+                    </div>
+                    <div>
+                      {matches.map((d, j) => (
+                        <div key={j} style={{ fontSize: 12, marginBottom: j < matches.length - 1 ? 4 : 0 }}>
+                          <span style={{ color: '#5a5a5a' }}>{d.fecha}</span>{' '}
+                          <span>{d.desc || '(sin descripción)'}</span>{' '}
+                          <span style={{ color: '#f05c5c', fontFamily: "'IBM Plex Mono',monospace" }}>− ${Number(d.importe).toLocaleString('es-AR')}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )
+              })}
+              <div style={{ fontSize: 11, color: '#5a5a5a', marginTop: 10 }}>
+                Por eso vienen destildados en la lista de abajo. Si no son el mismo movimiento, tildalos para guardarlos igual.
+              </div>
+            </Card>
+          )}
+
           {/* Lista de movimientos */}
           <Card style={{ padding: 0, overflow: 'hidden', marginBottom: 14 }}>
             {movimientos.map((m, i) => (
@@ -231,9 +279,28 @@ export default function ScanTicket({ onAgregar }) {
                 </div>
 
                 {/* Campos editables */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr', gap: 8 }}>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr', gap: 8 }}>
                   <div>
-                    <div style={{ fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3 }}>Fecha</div>
+                    <div style={{ fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3 }}>Tipo</div>
+                    <select
+                      value={m.tipo || 'gasto'}
+                      onChange={e => {
+                        const nuevoTipo = e.target.value
+                        const catsNuevas = nuevoTipo === 'ingreso' ? CATS_INGRESO : CATS_GASTO
+                        updateMovimiento(i, 'tipo', nuevoTipo)
+                        if (!catsNuevas.includes(m.categoria)) updateMovimiento(i, 'categoria', '')
+                      }}
+                      style={{ width: '100%', background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 5, color: m.tipo === 'ingreso' ? '#52c98a' : '#f05c5c', fontFamily: "'Syne',sans-serif", fontSize: 12, padding: '5px 8px' }}
+                    >
+                      <option value="gasto">Gasto</option>
+                      <option value="ingreso">Ingreso</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div style={{ fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3, display: 'flex', alignItems: 'center', gap: 5 }}>
+                      Fecha
+                      {coincidencias[i]?.length > 0 && <span title="Posible duplicado: ya existe un movimiento con esta fecha e importe" style={{ color: '#e0b84a' }}>⚠</span>}
+                    </div>
                     <input
                       type="date" value={m.fecha || today()}
                       onChange={e => updateMovimiento(i, 'fecha', e.target.value)}
@@ -245,7 +312,7 @@ export default function ScanTicket({ onAgregar }) {
                     <input
                       type="number" value={m.importe || ''}
                       onChange={e => updateMovimiento(i, 'importe', e.target.value)}
-                      style={{ width: '100%', background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 5, color: '#f05c5c', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, padding: '5px 8px' }}
+                      style={{ width: '100%', background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 5, color: m.tipo === 'ingreso' ? '#52c98a' : '#f05c5c', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, padding: '5px 8px' }}
                     />
                   </div>
                   <div>
@@ -264,7 +331,7 @@ export default function ScanTicket({ onAgregar }) {
                       style={{ width: '100%', background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 5, color: '#ede9e1', fontFamily: "'Syne',sans-serif", fontSize: 12, padding: '5px 8px' }}
                     >
                       <option value="">—</option>
-                      {CATS_GASTO.map(c => <option key={c}>{c}</option>)}
+                      {(m.tipo === 'ingreso' ? CATS_INGRESO : CATS_GASTO).map(c => <option key={c}>{c}</option>)}
                     </select>
                   </div>
                 </div>
@@ -303,9 +370,15 @@ export default function ScanTicket({ onAgregar }) {
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
             <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: '#5a5a5a' }}>
               {selCount} de {movimientos.length} seleccionados ·{' '}
-              <span style={{ color: '#f05c5c' }}>
-                ${movimientos.filter((_, i) => seleccionados[i]).reduce((s, m) => s + parseFloat(m.importe || 0), 0).toLocaleString('es-AR', { maximumFractionDigits: 0 })}
-              </span>
+              {(() => {
+                const sel = movimientos.filter((_, i) => seleccionados[i])
+                const balance = sel.reduce((s, m) => s + (m.tipo === 'ingreso' ? 1 : -1) * parseFloat(m.importe || 0), 0)
+                return (
+                  <span style={{ color: balance >= 0 ? '#52c98a' : '#f05c5c' }}>
+                    {balance >= 0 ? '+' : '−'} ${Math.abs(balance).toLocaleString('es-AR', { maximumFractionDigits: 0 })}
+                  </span>
+                )
+              })()}
             </div>
             <div style={{ display: 'flex', gap: 10 }}>
               <Btn onClick={handleReintentar}>Cancelar</Btn>
