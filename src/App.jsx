@@ -87,7 +87,7 @@ export default function App() {
       <main style={{ flex: 1, padding: '32px 40px', maxWidth: 920 }}>
         <ErrorBoundary key={page}>
           {page === 'cargar'      && <Cargar      datos={datos} onAgregar={agregar} />}
-          {page === 'scan'        && <ScanTicket  onAgregar={agregar} />}
+          {page === 'scan'        && <ScanTicket  onAgregar={agregar} datos={datos} />}
           {page === 'panel'       && <Panel        datos={datos} />}
           {page === 'movimientos' && <Movimientos  datos={datos} onEliminar={eliminar} onEditar={editar} onImportar={importar} />}
           {page === 'servicios'   && <Servicios    {...serviciosApi} />}
