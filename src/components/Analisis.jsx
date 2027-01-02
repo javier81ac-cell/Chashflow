@@ -3,7 +3,7 @@ import { Select, Empty, Field, Input, Btn } from './UI'
 import { getMeses, mesLabel, fmtNum } from '../lib/constants'
 
 function Rec({ nivel, titulo, children }) {
-  const colors = { ok: '#52c98a', warn: '#f0b340', danger: '#f05c5c' }
+  const colors = { ok: 'var(--green)', warn: 'var(--amber)', danger: 'var(--red)' }
   const bgs    = { ok: '#0f2a1a', warn: '#2a1f0a', danger: '#2a0f0f' }
   return (
     <div style={{
@@ -14,7 +14,7 @@ function Rec({ nivel, titulo, children }) {
       marginBottom: 10,
     }}>
       <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: colors[nivel], letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 6 }}>{titulo}</div>
-      <div style={{ fontSize: 13, color: '#ede9e1', lineHeight: 1.6 }}>{children}</div>
+      <div style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.6 }}>{children}</div>
     </div>
   )
 }
@@ -56,14 +56,14 @@ export default function Analisis({ datos, presupuestos = {}, onActualizarPresupu
     .reduce((s, c) => s + (porCat[c] || 0), 0)
   const esencPct = ingresos > 0 ? Math.round(esenciales / ingresos * 100) : 0
 
-  const selStyle = { background: '#151515', border: '1px solid #2a2a2a', borderRadius: 7, color: '#ede9e1', fontFamily: "'Syne',sans-serif", fontSize: 13, padding: '7px 10px', outline: 'none' }
+  const selStyle = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 7, color: 'var(--text)', fontFamily: "'Syne',sans-serif", fontSize: 13, padding: '7px 10px', outline: 'none' }
 
   return (
     <div style={{ animation: 'fadeUp .3s ease' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Análisis</h1>
-          <p style={{ color: '#5a5a5a', fontSize: 13 }}>Recomendaciones financieras</p>
+          <p style={{ color: 'var(--muted)', fontSize: 13 }}>Recomendaciones financieras</p>
         </div>
         <select style={selStyle} value={mes} onChange={e => setMes(e.target.value)}>
           {meses.map(m => <option key={m} value={m}>{mesLabel(m)}</option>)}
@@ -73,23 +73,23 @@ export default function Analisis({ datos, presupuestos = {}, onActualizarPresupu
       {/* Comparativa con mes anterior */}
       {mesAnterior && (
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 20 }}>
-          <div style={{ background: '#151515', border: '1px solid #2a2a2a', borderRadius: 10, padding: '14px 18px' }}>
-            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', textTransform: 'uppercase', marginBottom: 6 }}>Gastos vs. {mesLabel(mesAnterior)}</div>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '14px 18px' }}>
+            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 6 }}>Gastos vs. {mesLabel(mesAnterior)}</div>
             <div style={{ fontSize: 18, fontFamily: "'IBM Plex Mono',monospace" }}>
               ${fmtNum(gastos)}{' '}
               {gastosAnt > 0 && (
-                <span style={{ fontSize: 12, color: gastos > gastosAnt ? '#f05c5c' : '#52c98a' }}>
+                <span style={{ fontSize: 12, color: gastos > gastosAnt ? 'var(--red)' : 'var(--green)' }}>
                   {gastos > gastosAnt ? '▲' : '▼'} {Math.abs(Math.round((gastos - gastosAnt) / gastosAnt * 100))}%
                 </span>
               )}
             </div>
           </div>
-          <div style={{ background: '#151515', border: '1px solid #2a2a2a', borderRadius: 10, padding: '14px 18px' }}>
-            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', textTransform: 'uppercase', marginBottom: 6 }}>Ingresos vs. {mesLabel(mesAnterior)}</div>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '14px 18px' }}>
+            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--muted)', textTransform: 'uppercase', marginBottom: 6 }}>Ingresos vs. {mesLabel(mesAnterior)}</div>
             <div style={{ fontSize: 18, fontFamily: "'IBM Plex Mono',monospace" }}>
               ${fmtNum(ingresos)}{' '}
               {ingresosAnt > 0 && (
-                <span style={{ fontSize: 12, color: ingresos >= ingresosAnt ? '#52c98a' : '#f05c5c' }}>
+                <span style={{ fontSize: 12, color: ingresos >= ingresosAnt ? 'var(--green)' : 'var(--red)' }}>
                   {ingresos >= ingresosAnt ? '▲' : '▼'} {Math.abs(Math.round((ingresos - ingresosAnt) / ingresosAnt * 100))}%
                 </span>
               )}
@@ -158,21 +158,21 @@ export default function Analisis({ datos, presupuestos = {}, onActualizarPresupu
 
       {/* Top rubros */}
       {cats.length >= 2 && (
-        <div style={{ background: '#151515', border: '1px solid #2a2a2a', borderRadius: 10, overflow: 'hidden', marginTop: 8 }}>
-          <div style={{ padding: '12px 18px', fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase', borderBottom: '1px solid #2a2a2a' }}>
+        <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', marginTop: 8 }}>
+          <div style={{ padding: '12px 18px', fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--muted)', letterSpacing: '.07em', textTransform: 'uppercase', borderBottom: '1px solid var(--border)' }}>
             Desglose de gastos
           </div>
           {cats.map(([c, a]) => (
-            <div key={c} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 18px', borderBottom: '1px solid #1e1e1e' }}>
+            <div key={c} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 18px', borderBottom: '1px solid var(--surface2)' }}>
               <span style={{ fontSize: 13 }}>{c}</span>
               <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
-                <div style={{ width: 80, height: 4, background: '#2a2a2a', borderRadius: 2, overflow: 'hidden' }}>
-                  <div style={{ height: '100%', width: `${gastos > 0 ? Math.round(a / gastos * 100) : 0}%`, background: '#d4f060', borderRadius: 2 }} />
+                <div style={{ width: 80, height: 4, background: 'var(--border)', borderRadius: 2, overflow: 'hidden' }}>
+                  <div style={{ height: '100%', width: `${gastos > 0 ? Math.round(a / gastos * 100) : 0}%`, background: 'var(--accent)', borderRadius: 2 }} />
                 </div>
-                <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: '#5a5a5a', minWidth: 36, textAlign: 'right' }}>
+                <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: 'var(--muted)', minWidth: 36, textAlign: 'right' }}>
                   {gastos > 0 ? Math.round(a / gastos * 100) : 0}%
                 </span>
-                <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: '#ede9e1', minWidth: 80, textAlign: 'right' }}>
+                <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: 'var(--text)', minWidth: 80, textAlign: 'right' }}>
                   ${fmtNum(a)}
                 </span>
               </div>
@@ -182,9 +182,9 @@ export default function Analisis({ datos, presupuestos = {}, onActualizarPresupu
       )}
 
       {/* Presupuestos por categoría */}
-      <div style={{ background: '#151515', border: '1px solid #2a2a2a', borderRadius: 10, overflow: 'hidden', marginTop: 14 }}>
-        <div style={{ padding: '12px 18px', borderBottom: '1px solid #2a2a2a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase' }}>
+      <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', marginTop: 14 }}>
+        <div style={{ padding: '12px 18px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--muted)', letterSpacing: '.07em', textTransform: 'uppercase' }}>
             Presupuestos por categoría
           </span>
           {editandoPres ? (
@@ -200,25 +200,25 @@ export default function Analisis({ datos, presupuestos = {}, onActualizarPresupu
           const limite = presupuestos[c]
           const p = limite ? Math.round(a / limite * 100) : null
           return (
-            <div key={c} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 18px', borderBottom: '1px solid #1e1e1e', gap: 12 }}>
+            <div key={c} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '10px 18px', borderBottom: '1px solid var(--surface2)', gap: 12 }}>
               <span style={{ fontSize: 13, minWidth: 130 }}>{c}</span>
               {editandoPres ? (
                 <input
                   type="number" min="0" placeholder="sin límite"
                   value={presForm[c] ?? ''}
                   onChange={e => actualizarLimite(c, e.target.value)}
-                  style={{ background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 6, color: '#ede9e1', fontSize: 12, padding: '5px 8px', width: 110, fontFamily: "'IBM Plex Mono',monospace" }}
+                  style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', fontSize: 12, padding: '5px 8px', width: 110, fontFamily: "'IBM Plex Mono',monospace" }}
                 />
               ) : limite ? (
                 <>
-                  <div style={{ flex: 1, height: 4, background: '#2a2a2a', borderRadius: 2, overflow: 'hidden' }}>
-                    <div style={{ height: '100%', width: `${Math.min(p, 100)}%`, background: p > 100 ? '#f05c5c' : p > 85 ? '#f0b340' : '#52c98a', borderRadius: 2 }} />
+                  <div style={{ flex: 1, height: 4, background: 'var(--border)', borderRadius: 2, overflow: 'hidden' }}>
+                    <div style={{ height: '100%', width: `${Math.min(p, 100)}%`, background: p > 100 ? 'var(--red)' : p > 85 ? 'var(--amber)' : 'var(--green)', borderRadius: 2 }} />
                   </div>
-                  <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: p > 100 ? '#f05c5c' : '#5a5a5a', minWidth: 42, textAlign: 'right' }}>{p}%</span>
-                  <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: '#ede9e1', minWidth: 110, textAlign: 'right' }}>${fmtNum(a)} / ${fmtNum(limite)}</span>
+                  <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: p > 100 ? 'var(--red)' : 'var(--muted)', minWidth: 42, textAlign: 'right' }}>{p}%</span>
+                  <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: 'var(--text)', minWidth: 110, textAlign: 'right' }}>${fmtNum(a)} / ${fmtNum(limite)}</span>
                 </>
               ) : (
-                <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: '#3a3a3a' }}>sin límite definido · ${fmtNum(a)}</span>
+                <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: 'var(--hint)' }}>sin límite definido · ${fmtNum(a)}</span>
               )}
             </div>
           )

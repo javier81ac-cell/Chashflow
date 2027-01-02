@@ -59,11 +59,11 @@ export default function Panel({ datos }) {
   const porCat = {}
   movMes.filter(d => d.tipo === 'gasto').forEach(d => { porCat[d.cat] = (porCat[d.cat] || 0) + Number(d.importe) })
   const cats    = Object.keys(porCat).sort((a, b) => porCat[b] - porCat[a])
-  const colores = cats.map(c => CAT_COLORS[c] || '#5a5a5a')
+  const colores = cats.map(c => CAT_COLORS[c] || 'var(--muted)')
 
   const tortaData = {
     labels: cats,
-    datasets: [{ data: cats.map(c => Math.round(porCat[c])), backgroundColor: colores, borderColor: '#151515', borderWidth: 2 }],
+    datasets: [{ data: cats.map(c => Math.round(porCat[c])), backgroundColor: colores, borderColor: 'var(--surface)', borderWidth: 2 }],
   }
 
   const [anio, mesNum] = mes.split('-')
@@ -75,8 +75,8 @@ export default function Panel({ datos }) {
   const diarioData = {
     labels: dias,
     datasets: [
-      { label: 'Gastos',   data: gstDiario, backgroundColor: '#f05c5c', borderRadius: 3 },
-      { label: 'Ingresos', data: ingDiario, backgroundColor: '#52c98a', borderRadius: 3 },
+      { label: 'Gastos',   data: gstDiario, backgroundColor: 'var(--red)', borderRadius: 3 },
+      { label: 'Ingresos', data: ingDiario, backgroundColor: 'var(--green)', borderRadius: 3 },
     ],
   }
 
@@ -88,14 +88,14 @@ export default function Panel({ datos }) {
   const evolucionData = {
     labels: ultMeses.map(mesLabel),
     datasets: [
-      { label: 'Ingresos', data: ingMes, borderColor: '#52c98a', backgroundColor: 'rgba(82,201,138,.08)', borderWidth: 2, tension: .35, fill: true, pointRadius: 3, pointBackgroundColor: '#52c98a' },
-      { label: 'Gastos',   data: gstMes, borderColor: '#f05c5c', backgroundColor: 'rgba(240,92,92,.08)',  borderWidth: 2, tension: .35, fill: true, pointRadius: 3, pointBackgroundColor: '#f05c5c' },
-      { label: 'Ahorro',   data: ahoMes, borderColor: '#d4f060', borderWidth: 2, tension: .35, borderDash: [5, 4], pointRadius: 3, pointBackgroundColor: '#d4f060' },
+      { label: 'Ingresos', data: ingMes, borderColor: 'var(--green)', backgroundColor: 'rgba(82,201,138,.08)', borderWidth: 2, tension: .35, fill: true, pointRadius: 3, pointBackgroundColor: 'var(--green)' },
+      { label: 'Gastos',   data: gstMes, borderColor: 'var(--red)', backgroundColor: 'rgba(240,92,92,.08)',  borderWidth: 2, tension: .35, fill: true, pointRadius: 3, pointBackgroundColor: 'var(--red)' },
+      { label: 'Ahorro',   data: ahoMes, borderColor: 'var(--accent)', borderWidth: 2, tension: .35, borderDash: [5, 4], pointRadius: 3, pointBackgroundColor: 'var(--accent)' },
     ],
   }
 
-  const tickStyle = { color: '#5a5a5a', font: { family: "'IBM Plex Mono',monospace", size: 10 } }
-  const gridStyle = { color: '#1e1e1e' }
+  const tickStyle = { color: 'var(--muted)', font: { family: "'IBM Plex Mono',monospace", size: 10 } }
+  const gridStyle = { color: 'var(--surface2)' }
 
   // Evolución mensual de una categoría elegida (puede ser de gasto o de ingreso)
   const evoCatValores = meses.map(m => Math.round(
@@ -105,10 +105,10 @@ export default function Panel({ datos }) {
     labels: meses.map(mesLabel),
     datasets: [{
       label: catEvoActual, data: evoCatValores,
-      borderColor: CAT_COLORS[catEvoActual] || '#d4f060',
-      backgroundColor: (CAT_COLORS[catEvoActual] || '#d4f060') + '15',
+      borderColor: CAT_COLORS[catEvoActual] || 'var(--accent)',
+      backgroundColor: (CAT_COLORS[catEvoActual] || 'var(--accent)') + '15',
       borderWidth: 2, tension: .35, fill: true, pointRadius: 3,
-      pointBackgroundColor: CAT_COLORS[catEvoActual] || '#d4f060',
+      pointBackgroundColor: CAT_COLORS[catEvoActual] || 'var(--accent)',
     }],
   }
 
@@ -119,7 +119,7 @@ export default function Panel({ datos }) {
   const catsAnio = Object.keys(porCatAnio).sort((a, b) => porCatAnio[b] - porCatAnio[a])
   const tortaAnualData = {
     labels: catsAnio,
-    datasets: [{ data: catsAnio.map(c => Math.round(porCatAnio[c])), backgroundColor: catsAnio.map(c => CAT_COLORS[c] || '#5a5a5a'), borderColor: '#151515', borderWidth: 2 }],
+    datasets: [{ data: catsAnio.map(c => Math.round(porCatAnio[c])), backgroundColor: catsAnio.map(c => CAT_COLORS[c] || 'var(--muted)'), borderColor: 'var(--surface)', borderWidth: 2 }],
   }
   const totalGastadoAnio = catsAnio.reduce((s, c) => s + porCatAnio[c], 0)
 
@@ -131,9 +131,9 @@ export default function Panel({ datos }) {
   const dolarComparisonData = {
     labels: mesesDolar.map(mesLabel),
     datasets: [
-      { label: 'Gastos (ARS)', data: gastosDolarMes, borderColor: '#ede9e1', backgroundColor: 'rgba(237,233,225,.06)', borderWidth: 2, tension: .3, fill: true, pointRadius: 2, yAxisID: 'y' },
+      { label: 'Gastos (ARS)', data: gastosDolarMes, borderColor: 'var(--text)', backgroundColor: 'rgba(237,233,225,.06)', borderWidth: 2, tension: .3, fill: true, pointRadius: 2, yAxisID: 'y' },
       { label: 'Dólar oficial', data: oficialMes, borderColor: '#378ADD', borderWidth: 2, tension: .3, pointRadius: 2, yAxisID: 'y1', spanGaps: true },
-      { label: 'Dólar blue', data: blueMes, borderColor: '#f0b340', borderWidth: 2, tension: .3, pointRadius: 2, yAxisID: 'y1', spanGaps: true },
+      { label: 'Dólar blue', data: blueMes, borderColor: 'var(--amber)', borderWidth: 2, tension: .3, pointRadius: 2, yAxisID: 'y1', spanGaps: true },
     ],
   }
 
@@ -142,16 +142,16 @@ export default function Panel({ datos }) {
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 28, flexWrap: 'wrap', gap: 12 }}>
         <div>
           <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Panel</h1>
-          <p style={{ color: '#5a5a5a', fontSize: 13 }}>Resumen financiero</p>
+          <p style={{ color: 'var(--muted)', fontSize: 13 }}>Resumen financiero</p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <button
             onClick={() => setOcultar(o => !o)}
             title={ocultar ? 'Mostrar cifras' : 'Ocultar cifras'}
             style={{
-              background: 'none', border: '1px solid #2a2a2a', borderRadius: 7,
+              background: 'none', border: '1px solid var(--border)', borderRadius: 7,
               width: 36, height: 36, display: 'flex', alignItems: 'center', justifyContent: 'center',
-              cursor: 'pointer', fontSize: 16, color: '#5a5a5a',
+              cursor: 'pointer', fontSize: 16, color: 'var(--muted)',
             }}
           >
             {ocultar ? '🙈' : '👁️'}
@@ -174,7 +174,7 @@ export default function Panel({ datos }) {
           <SectionTitle>Gastos por categoría</SectionTitle>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
             {cats.map((c, i) => (
-              <span key={c} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace" }}>
+              <span key={c} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace" }}>
                 <span style={{ width: 8, height: 8, borderRadius: 2, background: colores[i], flexShrink: 0 }} />
                 {c.split(' ')[0]} {gastos > 0 ? Math.round(porCat[c] / gastos * 100) : 0}%
               </span>
@@ -191,8 +191,8 @@ export default function Panel({ datos }) {
         <Card>
           <SectionTitle>Movimientos diarios</SectionTitle>
           <div style={{ display: 'flex', gap: 12, marginBottom: 12 }}>
-            {[['#f05c5c','Gastos'],['#52c98a','Ingresos']].map(([c,l]) => (
-              <span key={l} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace" }}>
+            {[['var(--red)','Gastos'],['var(--green)','Ingresos']].map(([c,l]) => (
+              <span key={l} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace" }}>
                 <span style={{ width: 8, height: 8, borderRadius: 2, background: c }} />{l}
               </span>
             ))}
@@ -213,8 +213,8 @@ export default function Panel({ datos }) {
       <Card>
         <SectionTitle>Evolución mensual</SectionTitle>
         <div style={{ display: 'flex', gap: 16, marginBottom: 12 }}>
-          {[['#52c98a','Ingresos'],['#f05c5c','Gastos'],['#d4f060','Ahorro']].map(([c,l]) => (
-            <span key={l} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace" }}>
+          {[['var(--green)','Ingresos'],['var(--red)','Gastos'],['var(--accent)','Ahorro']].map(([c,l]) => (
+            <span key={l} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace" }}>
               <span style={{ width: 8, height: 8, borderRadius: 2, background: c }} />{l}
             </span>
           ))}
@@ -264,8 +264,8 @@ export default function Panel({ datos }) {
           </div>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
             {catsAnio.map((c, i) => (
-              <span key={c} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace" }}>
-                <span style={{ width: 8, height: 8, borderRadius: 2, background: CAT_COLORS[c] || '#5a5a5a', flexShrink: 0 }} />
+              <span key={c} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace" }}>
+                <span style={{ width: 8, height: 8, borderRadius: 2, background: CAT_COLORS[c] || 'var(--muted)', flexShrink: 0 }} />
                 {c.split(' ')[0]} {totalGastadoAnio > 0 ? Math.round(porCatAnio[c] / totalGastadoAnio * 100) : 0}%
               </span>
             ))}
@@ -283,8 +283,8 @@ export default function Panel({ datos }) {
       <Card style={{ marginTop: 14 }}>
         <SectionTitle>Pesos vs. cotización del dólar</SectionTitle>
         <div style={{ display: 'flex', gap: 16, marginBottom: 12, flexWrap: 'wrap' }}>
-          {[['#ede9e1','Gastos (ARS)'],['#378ADD','Dólar oficial'],['#f0b340','Dólar blue']].map(([c,l]) => (
-            <span key={l} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace" }}>
+          {[['var(--text)','Gastos (ARS)'],['#378ADD','Dólar oficial'],['var(--amber)','Dólar blue']].map(([c,l]) => (
+            <span key={l} style={{ display: 'flex', alignItems: 'center', gap: 5, fontSize: 11, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace" }}>
               <span style={{ width: 8, height: 8, borderRadius: 2, background: c }} />{l}
             </span>
           ))}
@@ -298,8 +298,8 @@ export default function Panel({ datos }) {
               interaction: { mode: 'index', intersect: false },
               scales: {
                 x: { ticks: tickStyle, grid: { color: gridStyle.color } },
-                y:  { position: 'left',  ticks: { ...tickStyle, callback: fmtEje }, grid: { color: gridStyle.color }, title: { display: true, text: 'Gastos (ARS)', color: '#5a5a5a', font: { size: 10 } } },
-                y1: { position: 'right', ticks: { ...tickStyle, callback: v => '$' + v }, grid: { drawOnChartArea: false }, title: { display: true, text: 'Dólar ($/USD)', color: '#5a5a5a', font: { size: 10 } } },
+                y:  { position: 'left',  ticks: { ...tickStyle, callback: fmtEje }, grid: { color: gridStyle.color }, title: { display: true, text: 'Gastos (ARS)', color: 'var(--muted)', font: { size: 10 } } },
+                y1: { position: 'right', ticks: { ...tickStyle, callback: v => '$' + v }, grid: { drawOnChartArea: false }, title: { display: true, text: 'Dólar ($/USD)', color: 'var(--muted)', font: { size: 10 } } },
               },
               plugins: {
                 legend: { display: false },
@@ -308,8 +308,8 @@ export default function Panel({ datos }) {
             }} />
           )}
         </div>
-        <p style={{ fontSize: 11, color: '#3a3a3a', marginTop: 10, lineHeight: 1.5 }}>
-          Cotización de venta a fin de cada mes · fuente: <a href="https://argentinadatos.com" target="_blank" rel="noreferrer" style={{ color: '#5a5a5a' }}>ArgentinaDatos</a>
+        <p style={{ fontSize: 11, color: 'var(--hint)', marginTop: 10, lineHeight: 1.5 }}>
+          Cotización de venta a fin de cada mes · fuente: <a href="https://argentinadatos.com" target="_blank" rel="noreferrer" style={{ color: 'var(--muted)' }}>ArgentinaDatos</a>
         </p>
       </Card>
     </div>

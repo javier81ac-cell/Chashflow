@@ -3,15 +3,18 @@ import React from 'react'
 const s = {
   // Metric card
   metric: {
-    background: '#151515',
-    border: '1px solid #2a2a2a',
-    borderRadius: 10,
+    background: 'var(--card-bg)',
+    border: '1px solid var(--card-border)',
+    borderRadius: 16,
     padding: '18px 20px',
+    backdropFilter: 'blur(16px)',
+    WebkitBackdropFilter: 'blur(16px)',
+    boxShadow: '0 4px 24px rgba(0,0,0,.24)',
   },
   metricLabel: {
     fontFamily: "'IBM Plex Mono', monospace",
     fontSize: 11,
-    color: '#5a5a5a',
+    color: 'var(--muted)',
     letterSpacing: '.07em',
     textTransform: 'uppercase',
     marginBottom: 8,
@@ -24,16 +27,19 @@ const s = {
   metricSub: {
     fontFamily: "'IBM Plex Mono', monospace",
     fontSize: 11,
-    color: '#5a5a5a',
+    color: 'var(--muted)',
     marginTop: 4,
   },
   // Card
   card: {
-    background: '#151515',
-    border: '1px solid #2a2a2a',
-    borderRadius: 12,
+    background: 'var(--card-bg)',
+    border: '1px solid var(--card-border)',
+    borderRadius: 18,
     padding: '20px 22px',
     marginBottom: 14,
+    backdropFilter: 'blur(16px)',
+    WebkitBackdropFilter: 'blur(16px)',
+    boxShadow: '0 4px 28px rgba(0,0,0,.28)',
   },
   // Badge
   badgeGasto: {
@@ -43,7 +49,7 @@ const s = {
     fontSize: 11,
     fontFamily: "'IBM Plex Mono', monospace",
     background: '#2a1010',
-    color: '#f05c5c',
+    color: 'var(--red)',
   },
   badgeIngreso: {
     display: 'inline-block',
@@ -52,16 +58,16 @@ const s = {
     fontSize: 11,
     fontFamily: "'IBM Plex Mono', monospace",
     background: '#0f2a1a',
-    color: '#52c98a',
+    color: 'var(--green)',
   },
 }
 
 export function MetricCard({ label, value, sub, color }) {
-  const colorMap = { green: '#52c98a', red: '#f05c5c', accent: '#d4f060', muted: '#5a5a5a' }
+  const colorMap = { green: 'var(--green)', red: 'var(--red)', accent: 'var(--accent)', muted: 'var(--muted)' }
   return (
     <div style={s.metric}>
       <div style={s.metricLabel}>{label}</div>
-      <div style={{ ...s.metricValue, color: colorMap[color] || '#ede9e1' }}>{value}</div>
+      <div style={{ ...s.metricValue, color: colorMap[color] || 'var(--text)' }}>{value}</div>
       {sub && <div style={s.metricSub}>{sub}</div>}
     </div>
   )
@@ -78,10 +84,10 @@ export function Badge({ tipo }) {
 export function Btn({ children, onClick, variant = 'default', small, disabled, style }) {
   const base = {
     padding: small ? '5px 12px' : '9px 20px',
-    borderRadius: 8,
-    border: '1px solid #2a2a2a',
+    borderRadius: small ? 8 : 12,
+    border: '1px solid var(--border)',
     background: 'transparent',
-    color: '#ede9e1',
+    color: 'var(--text)',
     fontSize: small ? 12 : 13,
     fontWeight: 500,
     fontFamily: "'Syne', sans-serif",
@@ -90,8 +96,8 @@ export function Btn({ children, onClick, variant = 'default', small, disabled, s
     transition: 'all .15s',
   }
   const variants = {
-    accent: { background: '#d4f060', color: '#0c0c0c', border: 'none' },
-    danger: { color: '#f05c5c', borderColor: '#2a1010' },
+    accent: { background: 'var(--accent)', color: '#07221e', border: 'none', boxShadow: disabled ? 'none' : '0 0 0 1px var(--accent-glow), 0 4px 18px var(--accent-glow)' },
+    danger: { color: 'var(--red)', borderColor: '#2a1010' },
     ghost:  { border: '1px solid transparent' },
   }
   return (
@@ -108,7 +114,7 @@ export function Btn({ children, onClick, variant = 'default', small, disabled, s
 export function Field({ label, children }) {
   return (
     <div>
-      <label style={{ display: 'block', fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 6 }}>
+      <label style={{ display: 'block', fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", color: 'var(--muted)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 6 }}>
         {label}
       </label>
       {children}
@@ -118,10 +124,10 @@ export function Field({ label, children }) {
 
 const inputStyle = {
   width: '100%',
-  background: '#1e1e1e',
-  border: '1px solid #2a2a2a',
-  borderRadius: 7,
-  color: '#ede9e1',
+  background: 'var(--surface2)',
+  border: '1px solid var(--border)',
+  borderRadius: 10,
+  color: 'var(--text)',
   fontFamily: "'Syne', sans-serif",
   fontSize: 14,
   padding: '9px 12px',
@@ -144,7 +150,7 @@ export function Spinner() {
   return (
     <span style={{
       display: 'inline-block', width: 14, height: 14,
-      border: '2px solid #2a2a2a', borderTopColor: '#d4f060',
+      border: '2px solid var(--border)', borderTopColor: 'var(--accent)',
       borderRadius: '50%', animation: 'spin .7s linear infinite',
       verticalAlign: 'middle', marginRight: 6,
     }} />
@@ -153,7 +159,7 @@ export function Spinner() {
 
 export function Empty({ text }) {
   return (
-    <div style={{ textAlign: 'center', padding: '3rem', color: '#3a3a3a', fontSize: 13, fontFamily: "'IBM Plex Mono',monospace" }}>
+    <div style={{ textAlign: 'center', padding: '3rem', color: 'var(--hint)', fontSize: 13, fontFamily: "'IBM Plex Mono',monospace" }}>
       {text || 'Sin datos aún.'}
     </div>
   )
@@ -161,7 +167,7 @@ export function Empty({ text }) {
 
 export function SectionTitle({ children }) {
   return (
-    <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 14 }}>
+    <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--muted)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 14 }}>
       {children}
     </div>
   )

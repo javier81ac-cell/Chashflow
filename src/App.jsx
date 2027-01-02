@@ -28,23 +28,24 @@ export default function App() {
   return (
     <div style={{ display: 'flex', minHeight: '100vh' }}>
       <aside style={{
-        width: 220, flexShrink: 0, background: '#111',
-        borderRight: '1px solid #2a2a2a', display: 'flex',
+        width: 220, flexShrink: 0, background: 'rgba(10,11,22,.55)',
+        backdropFilter: 'blur(16px)', WebkitBackdropFilter: 'blur(16px)',
+        borderRight: '1px solid var(--card-border)', display: 'flex',
         flexDirection: 'column', padding: '28px 0',
         position: 'sticky', top: 0, height: '100vh',
       }}>
-        <div style={{ padding: '0 24px 28px', borderBottom: '1px solid #2a2a2a' }}>
-          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: '#d4f060', letterSpacing: '.08em' }}>
-            Cash<span style={{ color: '#5a5a5a' }}>flow</span>
+        <div style={{ padding: '0 24px 28px', borderBottom: '1px solid var(--border)' }}>
+          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: 'var(--accent)', letterSpacing: '.08em' }}>
+            Cash<span style={{ color: 'var(--muted)' }}>flow</span>
           </div>
           {syncing && (
-            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, color: '#5a5a5a', marginTop: 6, display: 'flex', alignItems: 'center', gap: 4 }}>
-              <span style={{ width: 8, height: 8, border: '1.5px solid #3a3a3a', borderTopColor: '#d4f060', borderRadius: '50%', display: 'inline-block', animation: 'spin .7s linear infinite' }} />
+            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, color: 'var(--muted)', marginTop: 6, display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span style={{ width: 8, height: 8, border: '1.5px solid var(--hint)', borderTopColor: 'var(--accent)', borderRadius: '50%', display: 'inline-block', animation: 'spin .7s linear infinite' }} />
               sincronizando…
             </div>
           )}
           {error && (
-            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, color: '#f05c5c', marginTop: 6 }}>
+            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, color: 'var(--red)', marginTop: 6 }}>
               {error}
             </div>
           )}
@@ -60,9 +61,9 @@ export default function App() {
                 style={{
                   display: 'flex', alignItems: 'center', gap: 10,
                   width: '100%', padding: '10px 24px',
-                  border: 'none', borderLeft: `2px solid ${active ? '#d4f060' : 'transparent'}`,
-                  background: active ? 'rgba(212,240,96,.05)' : 'transparent',
-                  color: active ? '#d4f060' : '#5a5a5a',
+                  border: 'none', borderLeft: `2px solid ${active ? 'var(--accent)' : 'transparent'}`,
+                  background: active ? 'rgba(45,212,191,.08)' : 'transparent',
+                  color: active ? 'var(--accent)' : 'var(--muted)',
                   fontSize: 13, fontFamily: "'Syne',sans-serif", fontWeight: active ? 500 : 400,
                   cursor: 'pointer', transition: 'all .15s', textAlign: 'left',
                 }}
@@ -74,11 +75,11 @@ export default function App() {
           })}
         </nav>
 
-        <div style={{ padding: '16px 24px', borderTop: '1px solid #2a2a2a' }}>
-          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, color: '#3a3a3a', letterSpacing: '.06em', textTransform: 'uppercase' }}>
+        <div style={{ padding: '16px 24px', borderTop: '1px solid var(--border)' }}>
+          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 10, color: 'var(--hint)', letterSpacing: '.06em', textTransform: 'uppercase' }}>
             Movimientos totales
           </div>
-          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 20, color: '#5a5a5a', marginTop: 4 }}>
+          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 20, color: 'var(--muted)', marginTop: 4 }}>
             {datos.length}
           </div>
         </div>
