@@ -13,15 +13,15 @@ function EstadoVencimiento({ fecha, diasAviso }) {
   const dias = diasHasta(fecha)
   if (isNaN(dias)) {
     return (
-      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", background: '#2a2a2a', color: '#5a5a5a' }}>
+      <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", background: 'var(--border)', color: 'var(--muted)' }}>
         fecha inválida
       </span>
     )
   }
-  let color = '#5a5a5a', bg = 'transparent', txt = `en ${dias} días`
-  if (dias < 0)            { color = '#f05c5c'; bg = '#2a0f0f'; txt = `vencido hace ${Math.abs(dias)}d` }
-  else if (dias === 0)     { color = '#f05c5c'; bg = '#2a0f0f'; txt = 'vence hoy' }
-  else if (dias <= diasAviso) { color = '#f0b340'; bg = '#2a1f0a'; txt = `en ${dias}d` }
+  let color = 'var(--muted)', bg = 'transparent', txt = `en ${dias} días`
+  if (dias < 0)            { color = 'var(--red)'; bg = '#2a0f0f'; txt = `vencido hace ${Math.abs(dias)}d` }
+  else if (dias === 0)     { color = 'var(--red)'; bg = '#2a0f0f'; txt = 'vence hoy' }
+  else if (dias <= diasAviso) { color = 'var(--amber)'; bg = '#2a1f0a'; txt = `en ${dias}d` }
   return (
     <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", background: bg, color }}>
       {txt}
@@ -111,7 +111,7 @@ export default function Servicios({ servicios, config, syncing, agregar, editar,
     <div style={{ animation: 'fadeUp .3s ease' }}>
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Servicios</h1>
-        <p style={{ color: '#5a5a5a', fontSize: 13 }}>Vencimientos y avisos automáticos por WhatsApp</p>
+        <p style={{ color: 'var(--muted)', fontSize: 13 }}>Vencimientos y avisos automáticos por WhatsApp</p>
       </div>
 
       {/* Form alta/edición */}
@@ -129,7 +129,7 @@ export default function Servicios({ servicios, config, syncing, agregar, editar,
           </Field>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, marginBottom: 18 }}>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: '#ede9e1', cursor: 'pointer' }}>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 13, color: 'var(--text)', cursor: 'pointer' }}>
             <input type="checkbox" checked={recurrente} onChange={e => setRecurrente(e.target.checked)} />
             Se repite todos los meses
           </label>
@@ -139,14 +139,14 @@ export default function Servicios({ servicios, config, syncing, agregar, editar,
             {loading ? <><Spinner />Guardando…</> : editId ? 'Guardar cambios' : 'Agregar servicio'}
           </Btn>
           {editId && <Btn small onClick={limpiarForm}>Cancelar</Btn>}
-          {err && <span style={{ fontSize: 12, color: '#f05c5c', fontFamily: "'IBM Plex Mono',monospace" }}>{err}</span>}
+          {err && <span style={{ fontSize: 12, color: 'var(--red)', fontFamily: "'IBM Plex Mono',monospace" }}>{err}</span>}
         </div>
       </Card>
 
       {/* Lista */}
       <Card style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ padding: '16px 20px 12px', borderBottom: '1px solid #2a2a2a', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase' }}>
+        <div style={{ padding: '16px 20px 12px', borderBottom: '1px solid var(--border)', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--muted)', letterSpacing: '.07em', textTransform: 'uppercase' }}>
             Servicios cargados {syncing && '· sincronizando…'}
           </span>
         </div>
@@ -155,12 +155,12 @@ export default function Servicios({ servicios, config, syncing, agregar, editar,
             <tbody>
               {ordenados.map(s => (
                 <tr key={s.id} style={{
-                  borderBottom: '1px solid #1e1e1e',
+                  borderBottom: '1px solid var(--surface2)',
                   background: s.dias < 0 ? 'rgba(240,92,92,.07)' : 'transparent',
-                  borderLeft: s.dias < 0 ? '3px solid #f05c5c' : '3px solid transparent',
+                  borderLeft: s.dias < 0 ? '3px solid var(--red)' : '3px solid transparent',
                 }}>
-                  <td style={{ padding: '10px 20px', fontSize: 13 }}>{s.nombre}{s.recurrente && <span style={{ color: '#3a3a3a', fontSize: 11 }}> · mensual</span>}</td>
-                  <td style={{ padding: '10px 8px', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: '#5a5a5a', whiteSpace: 'nowrap' }}>{fmtFecha(s.vencimientoDisplay)}</td>
+                  <td style={{ padding: '10px 20px', fontSize: 13 }}>{s.nombre}{s.recurrente && <span style={{ color: 'var(--hint)', fontSize: 11 }}> · mensual</span>}</td>
+                  <td style={{ padding: '10px 8px', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{fmtFecha(s.vencimientoDisplay)}</td>
                   <td style={{ padding: '10px 8px' }}><EstadoVencimiento fecha={s.vencimiento} diasAviso={config.diasAviso ?? 3} /></td>
                   <td style={{ padding: '10px 8px', textAlign: 'right', fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, whiteSpace: 'nowrap' }}>
                     ${fmtNum(s.monto)}
@@ -179,7 +179,7 @@ export default function Servicios({ servicios, config, syncing, agregar, editar,
       {/* Config de notificaciones */}
       <Card style={{ marginTop: 8 }}>
         <SectionTitle>Aviso por WhatsApp (CallMeBot)</SectionTitle>
-        <p style={{ fontSize: 12, color: '#5a5a5a', lineHeight: 1.6, marginBottom: 16 }}>
+        <p style={{ fontSize: 12, color: 'var(--muted)', lineHeight: 1.6, marginBottom: 16 }}>
           Agregá el contacto <strong>+34 611 01 16 37</strong> en tu WhatsApp y enviale el mensaje
           <em> "Autorizo callmebot a enviarme mensajes"</em>. Te va a responder con tu apikey personal — pegalo acá abajo.
           El sistema revisa los vencimientos automáticamente una vez por día.
@@ -198,8 +198,8 @@ export default function Servicios({ servicios, config, syncing, agregar, editar,
         <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexWrap: 'wrap' }}>
           <Btn variant="accent" onClick={handleGuardarConfig}>Guardar configuración</Btn>
           <Btn onClick={handleAvisarAhora} disabled={avisando}>{avisando ? <><Spinner />Enviando…</> : 'Avisar ahora'}</Btn>
-          {cfgMsg && <span style={{ fontSize: 12, color: cfgMsg.startsWith('✓') ? '#52c98a' : '#f05c5c', fontFamily: "'IBM Plex Mono',monospace" }}>{cfgMsg}</span>}
-          {avisoMsg && <span style={{ fontSize: 12, color: avisoMsg.startsWith('✓') ? '#52c98a' : '#f05c5c', fontFamily: "'IBM Plex Mono',monospace" }}>{avisoMsg}</span>}
+          {cfgMsg && <span style={{ fontSize: 12, color: cfgMsg.startsWith('✓') ? 'var(--green)' : 'var(--red)', fontFamily: "'IBM Plex Mono',monospace" }}>{cfgMsg}</span>}
+          {avisoMsg && <span style={{ fontSize: 12, color: avisoMsg.startsWith('✓') ? 'var(--green)' : 'var(--red)', fontFamily: "'IBM Plex Mono',monospace" }}>{avisoMsg}</span>}
         </div>
       </Card>
     </div>

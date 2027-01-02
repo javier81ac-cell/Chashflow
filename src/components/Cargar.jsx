@@ -41,12 +41,12 @@ export default function Cargar({ datos, onAgregar }) {
     <div style={{ animation: 'fadeUp .3s ease' }}>
       <div style={{ marginBottom: 28 }}>
         <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Cargar movimiento</h1>
-        <p style={{ color: '#5a5a5a', fontSize: 13 }}>Registrá un gasto o ingreso</p>
+        <p style={{ color: 'var(--muted)', fontSize: 13 }}>Registrá un gasto o ingreso</p>
       </div>
 
       <Card>
         {/* Tipo toggle */}
-        <div style={{ display: 'flex', background: '#1e1e1e', borderRadius: 8, padding: 3, marginBottom: 20, width: 'fit-content' }}>
+        <div style={{ display: 'flex', background: 'var(--surface2)', borderRadius: 8, padding: 3, marginBottom: 20, width: 'fit-content' }}>
           {['gasto', 'ingreso'].map(t => (
             <button
               key={t}
@@ -56,7 +56,7 @@ export default function Cargar({ datos, onAgregar }) {
                 fontSize: 13, fontWeight: 500, fontFamily: "'Syne',sans-serif",
                 cursor: 'pointer', transition: 'all .15s',
                 background: tipo === t ? (t === 'gasto' ? '#2a0f0f' : '#0f2a1a') : 'transparent',
-                color: tipo === t ? (t === 'gasto' ? '#f05c5c' : '#52c98a') : '#5a5a5a',
+                color: tipo === t ? (t === 'gasto' ? 'var(--red)' : 'var(--green)') : 'var(--muted)',
               }}
             >
               {t === 'gasto' ? '— Gasto' : '+ Ingreso'}
@@ -89,27 +89,27 @@ export default function Cargar({ datos, onAgregar }) {
           <Btn variant="accent" onClick={handleSubmit} disabled={loading}>
             {loading ? <><Spinner />Guardando…</> : 'Guardar'}
           </Btn>
-          {ok && <span style={{ fontSize: 12, color: '#52c98a', fontFamily: "'IBM Plex Mono',monospace" }}>✓ Guardado</span>}
-          {err && <span style={{ fontSize: 12, color: '#f05c5c', fontFamily: "'IBM Plex Mono',monospace" }}>{err}</span>}
+          {ok && <span style={{ fontSize: 12, color: 'var(--green)', fontFamily: "'IBM Plex Mono',monospace" }}>✓ Guardado</span>}
+          {err && <span style={{ fontSize: 12, color: 'var(--red)', fontFamily: "'IBM Plex Mono',monospace" }}>{err}</span>}
         </div>
       </Card>
 
       {/* Últimos */}
       <Card style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ padding: '16px 20px 12px', borderBottom: '1px solid #2a2a2a', fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase' }}>
+        <div style={{ padding: '16px 20px 12px', borderBottom: '1px solid var(--border)', fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--muted)', letterSpacing: '.07em', textTransform: 'uppercase' }}>
           Últimos movimientos
         </div>
         {recientes.length === 0 ? (
-          <div style={{ textAlign: 'center', padding: '2rem', color: '#3a3a3a', fontSize: 13 }}>Sin movimientos aún</div>
+          <div style={{ textAlign: 'center', padding: '2rem', color: 'var(--hint)', fontSize: 13 }}>Sin movimientos aún</div>
         ) : (
           <table style={{ width: '100%', borderCollapse: 'collapse' }}>
             <tbody>
               {recientes.map(m => (
-                <tr key={m.id} style={{ borderBottom: '1px solid #1e1e1e' }}>
-                  <td style={{ padding: '10px 20px', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: '#5a5a5a', whiteSpace: 'nowrap' }}>{fmtFecha(m.fecha)}</td>
+                <tr key={m.id} style={{ borderBottom: '1px solid var(--surface2)' }}>
+                  <td style={{ padding: '10px 20px', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{fmtFecha(m.fecha)}</td>
                   <td style={{ padding: '10px 8px', fontSize: 13 }}>{m.desc || m.cat}</td>
-                  <td style={{ padding: '10px 8px', fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", color: m.tipo === 'gasto' ? '#f05c5c' : '#52c98a' }}>{m.cat}</td>
-                  <td style={{ padding: '10px 20px', textAlign: 'right', fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: m.tipo === 'gasto' ? '#f05c5c' : '#52c98a', whiteSpace: 'nowrap' }}>
+                  <td style={{ padding: '10px 8px', fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", color: m.tipo === 'gasto' ? 'var(--red)' : 'var(--green)' }}>{m.cat}</td>
+                  <td style={{ padding: '10px 20px', textAlign: 'right', fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: m.tipo === 'gasto' ? 'var(--red)' : 'var(--green)', whiteSpace: 'nowrap' }}>
                     {m.tipo === 'gasto' ? '−' : '+'} ${fmtNum(m.importe)}
                   </td>
                 </tr>

@@ -79,7 +79,7 @@ export default function Movimientos({ datos, onEliminar, onEditar }) {
     }
   }, [sinFiltroDeMes, filTipo])
 
-  const colorEvolucion = filTipo === 'ingreso' ? '#52c98a' : filTipo === 'gasto' ? '#f05c5c' : '#d4f060'
+  const colorEvolucion = filTipo === 'ingreso' ? 'var(--green)' : filTipo === 'gasto' ? 'var(--red)' : 'var(--accent)'
 
   function empezarEdicion(m) {
     setEditId(m.id)
@@ -111,13 +111,13 @@ export default function Movimientos({ datos, onEliminar, onEditar }) {
     a.click()
   }
 
-  const selStyle = { background: '#151515', border: '1px solid #2a2a2a', borderRadius: 7, color: '#ede9e1', fontFamily: "'Syne',sans-serif", fontSize: 13, padding: '7px 10px', outline: 'none' }
+  const selStyle = { background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 7, color: 'var(--text)', fontFamily: "'Syne',sans-serif", fontSize: 13, padding: '7px 10px', outline: 'none' }
 
   return (
     <div style={{ animation: 'fadeUp .3s ease' }}>
       <div style={{ marginBottom: 24 }}>
         <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Movimientos</h1>
-        <p style={{ color: '#5a5a5a', fontSize: 13 }}>Historial completo</p>
+        <p style={{ color: 'var(--muted)', fontSize: 13 }}>Historial completo</p>
       </div>
 
       {/* Filtros */}
@@ -148,16 +148,16 @@ export default function Movimientos({ datos, onEliminar, onEditar }) {
       </div>
 
       <Card style={{ padding: '14px 20px', marginBottom: 16, display: 'flex', alignItems: 'center', gap: 20, flexWrap: 'wrap' }}>
-        <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase' }}>
+        <span style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--muted)', letterSpacing: '.07em', textTransform: 'uppercase' }}>
           {resumen.label}
         </span>
         <span style={{
           fontFamily: "'IBM Plex Mono',monospace", fontSize: 20, fontWeight: 600,
-          color: resumen.tipo === 'gasto' ? '#f05c5c' : resumen.tipo === 'ingreso' ? '#52c98a' : '#5a5a5a',
+          color: resumen.tipo === 'gasto' ? 'var(--red)' : resumen.tipo === 'ingreso' ? 'var(--green)' : 'var(--muted)',
         }}>
           {resumen.tipo === 'gasto' ? '−' : resumen.tipo === 'ingreso' ? '+' : ''} ${fmtNum(resumen.valor)}
         </span>
-        <span style={{ fontSize: 11, color: '#5a5a5a', marginLeft: 'auto' }}>
+        <span style={{ fontSize: 11, color: 'var(--muted)', marginLeft: 'auto' }}>
           {filtrados.length} movimiento{filtrados.length !== 1 ? 's' : ''}
         </span>
       </Card>
@@ -168,23 +168,23 @@ export default function Movimientos({ datos, onEliminar, onEditar }) {
           <div style={{ overflowX: 'auto' }}>
           <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse' }}>
             <thead>
-              <tr style={{ borderBottom: '1px solid #2a2a2a' }}>
+              <tr style={{ borderBottom: '1px solid var(--border)' }}>
                 {['Fecha', 'Descripción', 'Categoría', 'Tipo', 'Importe', ''].map(h => (
-                  <th key={h} style={{ textAlign: h === 'Importe' ? 'right' : 'left', padding: '10px 16px', fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", color: '#5a5a5a', letterSpacing: '.06em', textTransform: 'uppercase', fontWeight: 400 }}>{h}</th>
+                  <th key={h} style={{ textAlign: h === 'Importe' ? 'right' : 'left', padding: '10px 16px', fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", color: 'var(--muted)', letterSpacing: '.06em', textTransform: 'uppercase', fontWeight: 400 }}>{h}</th>
                 ))}
               </tr>
             </thead>
             <tbody>
               {filtrados.map(m => (
                 editId === m.id ? (
-                  <tr key={m.id} style={{ borderBottom: '1px solid #1e1e1e', background: '#181818' }}>
+                  <tr key={m.id} style={{ borderBottom: '1px solid var(--surface2)', background: 'var(--surface)' }}>
                     <td style={{ padding: '8px 16px' }}>
                       <input type="date" value={editRow.fecha} onChange={e => setEditRow({ ...editRow, fecha: e.target.value })}
-                        style={{ background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 6, color: '#ede9e1', fontSize: 12, padding: '5px 8px', fontFamily: "'IBM Plex Mono',monospace" }} />
+                        style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', fontSize: 12, padding: '5px 8px', fontFamily: "'IBM Plex Mono',monospace" }} />
                     </td>
                     <td style={{ padding: '8px 8px' }}>
                       <input value={editRow.desc || ''} onChange={e => setEditRow({ ...editRow, desc: e.target.value })}
-                        style={{ background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 6, color: '#ede9e1', fontSize: 13, padding: '5px 8px', width: '100%' }} />
+                        style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', fontSize: 13, padding: '5px 8px', width: '100%' }} />
                     </td>
                     <td style={{ padding: '8px 8px' }}>
                       <select value={editRow.cat} onChange={e => setEditRow({ ...editRow, cat: e.target.value })} style={selStyle}>
@@ -199,7 +199,7 @@ export default function Movimientos({ datos, onEliminar, onEditar }) {
                     </td>
                     <td style={{ padding: '8px 16px', textAlign: 'right' }}>
                       <input type="number" value={editRow.importe} onChange={e => setEditRow({ ...editRow, importe: e.target.value })}
-                        style={{ background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 6, color: '#ede9e1', fontSize: 13, padding: '5px 8px', width: 90, textAlign: 'right', fontFamily: "'IBM Plex Mono',monospace" }} />
+                        style={{ background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 6, color: 'var(--text)', fontSize: 13, padding: '5px 8px', width: 90, textAlign: 'right', fontFamily: "'IBM Plex Mono',monospace" }} />
                     </td>
                     <td style={{ padding: '8px 12px', display: 'flex', gap: 6 }}>
                       <Btn small variant="accent" onClick={guardarEdicion}>✓</Btn>
@@ -207,14 +207,14 @@ export default function Movimientos({ datos, onEliminar, onEditar }) {
                     </td>
                   </tr>
                 ) : (
-                <tr key={m.id} style={{ borderBottom: '1px solid #1e1e1e' }}>
-                  <td style={{ padding: '10px 16px', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: '#5a5a5a', whiteSpace: 'nowrap' }}>{fmtFecha(m.fecha)}</td>
+                <tr key={m.id} style={{ borderBottom: '1px solid var(--surface2)' }}>
+                  <td style={{ padding: '10px 16px', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, color: 'var(--muted)', whiteSpace: 'nowrap' }}>{fmtFecha(m.fecha)}</td>
                   <td style={{ padding: '10px 8px', fontSize: 13 }}>{m.desc || '—'}</td>
-                  <td style={{ padding: '10px 8px', fontSize: 12, fontFamily: "'IBM Plex Mono',monospace", color: '#5a5a5a' }}>{m.cat}</td>
+                  <td style={{ padding: '10px 8px', fontSize: 12, fontFamily: "'IBM Plex Mono',monospace", color: 'var(--muted)' }}>{m.cat}</td>
                   <td style={{ padding: '10px 8px' }}>
-                    <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", background: m.tipo === 'gasto' ? '#2a0f0f' : '#0f2a1a', color: m.tipo === 'gasto' ? '#f05c5c' : '#52c98a' }}>{m.tipo}</span>
+                    <span style={{ display: 'inline-block', padding: '2px 8px', borderRadius: 4, fontSize: 11, fontFamily: "'IBM Plex Mono',monospace", background: m.tipo === 'gasto' ? '#2a0f0f' : '#0f2a1a', color: m.tipo === 'gasto' ? 'var(--red)' : 'var(--green)' }}>{m.tipo}</span>
                   </td>
-                  <td style={{ padding: '10px 16px', textAlign: 'right', fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: m.tipo === 'gasto' ? '#f05c5c' : '#52c98a', whiteSpace: 'nowrap' }}>
+                  <td style={{ padding: '10px 16px', textAlign: 'right', fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: m.tipo === 'gasto' ? 'var(--red)' : 'var(--green)', whiteSpace: 'nowrap' }}>
                     {m.tipo === 'gasto' ? '−' : '+'} ${fmtNum(m.importe)}
                   </td>
                   <td style={{ padding: '10px 12px', display: 'flex', gap: 6 }}>
@@ -232,10 +232,10 @@ export default function Movimientos({ datos, onEliminar, onEditar }) {
 
       {!filMes && (
         <Card style={{ width: 460, flexShrink: 0, padding: '16px 18px' }}>
-          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 4 }}>
+          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--muted)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 4 }}>
             Evolución mensual
           </div>
-          <div style={{ fontSize: 11, color: '#3a3a3a', marginBottom: 12 }}>
+          <div style={{ fontSize: 11, color: 'var(--hint)', marginBottom: 12 }}>
             Según los filtros de tipo, categoría y búsqueda
           </div>
           {evolucion.labels.length < 2 ? (
@@ -260,8 +260,8 @@ export default function Movimientos({ datos, onEliminar, onEditar }) {
                   maintainAspectRatio: false,
                   plugins: { legend: { display: false } },
                   scales: {
-                    x: { ticks: { color: '#5a5a5a', font: { size: 10 } }, grid: { display: false } },
-                    y: { ticks: { color: '#5a5a5a', font: { size: 10 }, callback: fmtEje }, grid: { color: '#1e1e1e' } },
+                    x: { ticks: { color: 'var(--muted)', font: { size: 10 } }, grid: { display: false } },
+                    y: { ticks: { color: 'var(--muted)', font: { size: 10 }, callback: fmtEje }, grid: { color: 'var(--surface2)' } },
                   },
                 }}
               />

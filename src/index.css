@@ -5,32 +5,40 @@
 }
 
 :root {
-  --bg:       #0c0c0c;
-  --surface:  #151515;
-  --surface2: #1e1e1e;
-  --border:   #2a2a2a;
-  --text:     #ede9e1;
-  --muted:    #5a5a5a;
-  --hint:     #3a3a3a;
-  --accent:   #d4f060;
-  --red:      #f05c5c;
-  --green:    #52c98a;
-  --amber:    #f0b340;
+  --bg:         #0a0b16;
+  --surface:    #151829;
+  --surface2:   #1c2036;
+  --border:     #2d3156;
+  --text:       #ede9f2;
+  --muted:      #8488ad;
+  --hint:       #454a7a;
+  --accent:     #2dd4bf;
+  --accent-glow:   rgba(45, 212, 191, .35);
+  --red:        #f05c5c;
+  --green:      #52c98a;
+  --amber:      #f0b340;
+  --card-bg:     rgba(26, 29, 53, .55);
+  --card-border: rgba(148, 163, 255, .14);
   --font-display: 'Syne', sans-serif;
   --font-mono:    'IBM Plex Mono', monospace;
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
+  --r-sm: 8px;
+  --r-md: 14px;
+  --r-lg: 18px;
 }
 
 html { font-size: 14px; }
 
 body {
-  background: var(--bg);
+  background:
+    radial-gradient(circle at 15% 0%, rgba(125, 80, 210, .16), transparent 45%),
+    radial-gradient(circle at 85% 100%, rgba(45, 212, 191, .10), transparent 50%),
+    linear-gradient(160deg, #0a0b16 0%, #141530 55%, #1c1533 100%);
+  background-attachment: fixed;
   color: var(--text);
   font-family: var(--font-display);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
 }
 
 input, select, button, textarea {
