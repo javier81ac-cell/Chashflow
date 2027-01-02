@@ -84,7 +84,7 @@ export default function App() {
         </div>
       </aside>
 
-      <main style={{ flex: 1, padding: '32px 40px', maxWidth: 920 }}>
+      <main style={{ flex: 1, padding: '32px 40px', maxWidth: page === 'movimientos' ? 1440 : 920 }}>
         <ErrorBoundary key={page}>
           {page === 'cargar'      && <Cargar      datos={datos} onAgregar={agregar} />}
           {page === 'scan'        && <ScanTicket  onAgregar={agregar} datos={datos} />}

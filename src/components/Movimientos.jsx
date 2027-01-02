@@ -246,7 +246,7 @@ export default function Movimientos({ datos, onEliminar, onEditar, onImportar })
       </Card>
 
       {!filMes && (
-        <Card style={{ width: 340, flexShrink: 0, padding: '16px 18px' }}>
+        <Card style={{ width: 460, flexShrink: 0, padding: '16px 18px' }}>
           <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 4 }}>
             Evolución mensual
           </div>
@@ -256,7 +256,7 @@ export default function Movimientos({ datos, onEliminar, onEditar, onImportar })
           {evolucion.labels.length < 2 ? (
             <Empty text="No hay suficientes meses para graficar." />
           ) : (
-            <div style={{ height: 220 }}>
+            <div style={{ height: 280 }}>
               <Line
                 data={{
                   labels: evolucion.labels,
