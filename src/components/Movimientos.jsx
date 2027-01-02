@@ -1,6 +1,18 @@
 import React, { useState, useMemo } from 'react'
+import { Line } from 'react-chartjs-2'
+import {
+  Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler
+} from 'chart.js'
 import { Card, Btn, Select, Input, Empty } from './UI'
 import { getMeses, mesLabel, fmtNum, fmtFecha, CATS_GASTO, CATS_INGRESO } from '../lib/constants'
+
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler)
+
+function fmtEje(v) {
+  if (Math.abs(v) >= 1000000) return '$' + (v / 1000000).toFixed(1) + 'M'
+  if (Math.abs(v) >= 1000) return '$' + (v / 1000).toFixed(0) + 'k'
+  return '$' + v
+}
 
 export default function Movimientos({ datos, onEliminar, onEditar, onImportar }) {
   const [filMes, setFilMes]   = useState('')
@@ -39,6 +51,35 @@ export default function Movimientos({ datos, onEliminar, onEditar, onImportar })
     if (hayGasto)   return { label: 'Total gastos', valor: totGasto, tipo: 'gasto' }
     return { label: 'Total', valor: 0, tipo: null }
   }, [filtrados])
+
+  // Evolución mes a mes: respeta tipo/categoría/búsqueda pero ignora el filtro de mes
+  // (solo tiene sentido ver una línea en el tiempo cuando no se filtró a un mes puntual).
+  const sinFiltroDeMes = useMemo(() => {
+    let r = [...datos]
+    if (filTipo) r = r.filter(d => d.tipo === filTipo)
+    if (filCat)  r = r.filter(d => d.cat === filCat)
+    if (buscar) {
+      const q = buscar.toLowerCase()
+      r = r.filter(d => String(d.desc || '').toLowerCase().includes(q) || String(d.cat || '').toLowerCase().includes(q))
+    }
+    return r
+  }, [datos, filTipo, filCat, buscar])
+
+  const evolucion = useMemo(() => {
+    const porMes = {}
+    sinFiltroDeMes.forEach(d => {
+      const m = d.fecha.slice(0, 7)
+      const signo = filTipo ? 1 : (d.tipo === 'ingreso' ? 1 : -1)
+      porMes[m] = (porMes[m] || 0) + signo * d.importe
+    })
+    const mesesOrdenados = Object.keys(porMes).sort()
+    return {
+      labels: mesesOrdenados.map(mesLabel),
+      valores: mesesOrdenados.map(m => porMes[m]),
+    }
+  }, [sinFiltroDeMes, filTipo])
+
+  const colorEvolucion = filTipo === 'ingreso' ? '#52c98a' : filTipo === 'gasto' ? '#f05c5c' : '#d4f060'
 
   function empezarEdicion(m) {
     setEditId(m.id)
@@ -136,9 +177,11 @@ export default function Movimientos({ datos, onEliminar, onEditar, onImportar })
         </span>
       </Card>
 
-      <Card style={{ padding: 0, overflow: 'hidden' }}>
+      <div style={{ display: 'flex', gap: 16, alignItems: 'flex-start' }}>
+      <Card style={{ padding: 0, overflow: 'hidden', flex: 1, minWidth: 0 }}>
         {filtrados.length === 0 ? <Empty text="Sin movimientos para estos filtros." /> : (
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <div style={{ overflowX: 'auto' }}>
+          <table style={{ width: '100%', minWidth: 640, borderCollapse: 'collapse' }}>
             <thead>
               <tr style={{ borderBottom: '1px solid #2a2a2a' }}>
                 {['Fecha', 'Descripción', 'Categoría', 'Tipo', 'Importe', ''].map(h => (
@@ -198,8 +241,50 @@ export default function Movimientos({ datos, onEliminar, onEditar, onImportar })
               ))}
             </tbody>
           </table>
+          </div>
         )}
       </Card>
+
+      {!filMes && (
+        <Card style={{ width: 340, flexShrink: 0, padding: '16px 18px' }}>
+          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 4 }}>
+            Evolución mensual
+          </div>
+          <div style={{ fontSize: 11, color: '#3a3a3a', marginBottom: 12 }}>
+            Según los filtros de tipo, categoría y búsqueda
+          </div>
+          {evolucion.labels.length < 2 ? (
+            <Empty text="No hay suficientes meses para graficar." />
+          ) : (
+            <div style={{ height: 220 }}>
+              <Line
+                data={{
+                  labels: evolucion.labels,
+                  datasets: [{
+                    data: evolucion.valores,
+                    borderColor: colorEvolucion,
+                    backgroundColor: colorEvolucion + '22',
+                    pointBackgroundColor: colorEvolucion,
+                    pointRadius: 3,
+                    tension: 0.3,
+                    fill: true,
+                  }],
+                }}
+                options={{
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: { legend: { display: false } },
+                  scales: {
+                    x: { ticks: { color: '#5a5a5a', font: { size: 10 } }, grid: { display: false } },
+                    y: { ticks: { color: '#5a5a5a', font: { size: 10 }, callback: fmtEje }, grid: { color: '#1e1e1e' } },
+                  },
+                }}
+              />
+            </div>
+          )}
+        </Card>
+      )}
+      </div>
     </div>
   )
 }
