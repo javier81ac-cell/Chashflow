@@ -4,7 +4,7 @@ import {
   Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler
 } from 'chart.js'
 import { Card, Btn, Select, Input, Empty } from './UI'
-import { getMeses, mesLabel, fmtNum, fmtFecha, CATS_GASTO, CATS_INGRESO } from '../lib/constants'
+import { getMeses, mesLabel, fmtNum, fmtFecha, CATS_GASTO, CATS_INGRESO, CHART_COLORS } from '../lib/constants'
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Tooltip, Filler)
 
@@ -79,7 +79,7 @@ export default function Movimientos({ datos, onEliminar, onEditar }) {
     }
   }, [sinFiltroDeMes, filTipo])
 
-  const colorEvolucion = filTipo === 'ingreso' ? 'var(--green)' : filTipo === 'gasto' ? 'var(--red)' : 'var(--accent)'
+  const colorEvolucion = filTipo === 'ingreso' ? CHART_COLORS.green : filTipo === 'gasto' ? CHART_COLORS.red : CHART_COLORS.accent
 
   function empezarEdicion(m) {
     setEditId(m.id)
@@ -248,7 +248,7 @@ export default function Movimientos({ datos, onEliminar, onEditar }) {
                   datasets: [{
                     data: evolucion.valores,
                     borderColor: colorEvolucion,
-                    backgroundColor: colorEvolucion + '22',
+                    backgroundColor: colorEvolucion + '33',
                     pointBackgroundColor: colorEvolucion,
                     pointRadius: 3,
                     tension: 0.3,
@@ -260,8 +260,8 @@ export default function Movimientos({ datos, onEliminar, onEditar }) {
                   maintainAspectRatio: false,
                   plugins: { legend: { display: false } },
                   scales: {
-                    x: { ticks: { color: 'var(--muted)', font: { size: 10 } }, grid: { display: false } },
-                    y: { ticks: { color: 'var(--muted)', font: { size: 10 }, callback: fmtEje }, grid: { color: 'var(--surface2)' } },
+                    x: { ticks: { color: CHART_COLORS.muted, font: { size: 10 } }, grid: { display: false } },
+                    y: { ticks: { color: CHART_COLORS.muted, font: { size: 10 }, callback: fmtEje }, grid: { color: CHART_COLORS.grid } },
                   },
                 }}
               />

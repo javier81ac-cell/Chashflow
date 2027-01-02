@@ -5,7 +5,7 @@ import {
   LinearScale, BarElement, PointElement, LineElement, Filler
 } from 'chart.js'
 import { MetricCard, Card, Select, SectionTitle, Empty } from './UI'
-import { getMeses, mesLabel, fmtNum, CAT_COLORS, CATS_GASTO, CATS_INGRESO } from '../lib/constants'
+import { getMeses, mesLabel, fmtNum, CAT_COLORS, CHART_COLORS, CATS_GASTO, CATS_INGRESO } from '../lib/constants'
 import { getDolarHistoricoMensual } from '../lib/dolar'
 
 ChartJS.register(ArcElement, Tooltip, CategoryScale, LinearScale, BarElement, PointElement, LineElement, Filler)
@@ -59,11 +59,11 @@ export default function Panel({ datos }) {
   const porCat = {}
   movMes.filter(d => d.tipo === 'gasto').forEach(d => { porCat[d.cat] = (porCat[d.cat] || 0) + Number(d.importe) })
   const cats    = Object.keys(porCat).sort((a, b) => porCat[b] - porCat[a])
-  const colores = cats.map(c => CAT_COLORS[c] || 'var(--muted)')
+  const colores = cats.map(c => CAT_COLORS[c] || CHART_COLORS.muted)
 
   const tortaData = {
     labels: cats,
-    datasets: [{ data: cats.map(c => Math.round(porCat[c])), backgroundColor: colores, borderColor: 'var(--surface)', borderWidth: 2 }],
+    datasets: [{ data: cats.map(c => Math.round(porCat[c])), backgroundColor: colores, borderColor: CHART_COLORS.surface, borderWidth: 2 }],
   }
 
   const [anio, mesNum] = mes.split('-')
@@ -75,8 +75,8 @@ export default function Panel({ datos }) {
   const diarioData = {
     labels: dias,
     datasets: [
-      { label: 'Gastos',   data: gstDiario, backgroundColor: 'var(--red)', borderRadius: 3 },
-      { label: 'Ingresos', data: ingDiario, backgroundColor: 'var(--green)', borderRadius: 3 },
+      { label: 'Gastos',   data: gstDiario, backgroundColor: CHART_COLORS.red, borderRadius: 3 },
+      { label: 'Ingresos', data: ingDiario, backgroundColor: CHART_COLORS.green, borderRadius: 3 },
     ],
   }
 
@@ -88,14 +88,14 @@ export default function Panel({ datos }) {
   const evolucionData = {
     labels: ultMeses.map(mesLabel),
     datasets: [
-      { label: 'Ingresos', data: ingMes, borderColor: 'var(--green)', backgroundColor: 'rgba(82,201,138,.08)', borderWidth: 2, tension: .35, fill: true, pointRadius: 3, pointBackgroundColor: 'var(--green)' },
-      { label: 'Gastos',   data: gstMes, borderColor: 'var(--red)', backgroundColor: 'rgba(240,92,92,.08)',  borderWidth: 2, tension: .35, fill: true, pointRadius: 3, pointBackgroundColor: 'var(--red)' },
-      { label: 'Ahorro',   data: ahoMes, borderColor: 'var(--accent)', borderWidth: 2, tension: .35, borderDash: [5, 4], pointRadius: 3, pointBackgroundColor: 'var(--accent)' },
+      { label: 'Ingresos', data: ingMes, borderColor: CHART_COLORS.green, backgroundColor: 'rgba(82,201,138,.16)', borderWidth: 2, tension: .35, fill: true, pointRadius: 3, pointBackgroundColor: CHART_COLORS.green },
+      { label: 'Gastos',   data: gstMes, borderColor: CHART_COLORS.red, backgroundColor: 'rgba(240,92,92,.16)',  borderWidth: 2, tension: .35, fill: true, pointRadius: 3, pointBackgroundColor: CHART_COLORS.red },
+      { label: 'Ahorro',   data: ahoMes, borderColor: CHART_COLORS.accent, borderWidth: 2, tension: .35, borderDash: [5, 4], pointRadius: 3, pointBackgroundColor: CHART_COLORS.accent },
     ],
   }
 
-  const tickStyle = { color: 'var(--muted)', font: { family: "'IBM Plex Mono',monospace", size: 10 } }
-  const gridStyle = { color: 'var(--surface2)' }
+  const tickStyle = { color: CHART_COLORS.muted, font: { family: "'IBM Plex Mono',monospace", size: 10 } }
+  const gridStyle = { color: CHART_COLORS.grid }
 
   // Evolución mensual de una categoría elegida (puede ser de gasto o de ingreso)
   const evoCatValores = meses.map(m => Math.round(
@@ -105,10 +105,10 @@ export default function Panel({ datos }) {
     labels: meses.map(mesLabel),
     datasets: [{
       label: catEvoActual, data: evoCatValores,
-      borderColor: CAT_COLORS[catEvoActual] || 'var(--accent)',
-      backgroundColor: (CAT_COLORS[catEvoActual] || 'var(--accent)') + '15',
+      borderColor: CAT_COLORS[catEvoActual] || CHART_COLORS.accent,
+      backgroundColor: (CAT_COLORS[catEvoActual] || CHART_COLORS.accent) + '2a',
       borderWidth: 2, tension: .35, fill: true, pointRadius: 3,
-      pointBackgroundColor: CAT_COLORS[catEvoActual] || 'var(--accent)',
+      pointBackgroundColor: CAT_COLORS[catEvoActual] || CHART_COLORS.accent,
     }],
   }
 
@@ -119,7 +119,7 @@ export default function Panel({ datos }) {
   const catsAnio = Object.keys(porCatAnio).sort((a, b) => porCatAnio[b] - porCatAnio[a])
   const tortaAnualData = {
     labels: catsAnio,
-    datasets: [{ data: catsAnio.map(c => Math.round(porCatAnio[c])), backgroundColor: catsAnio.map(c => CAT_COLORS[c] || 'var(--muted)'), borderColor: 'var(--surface)', borderWidth: 2 }],
+    datasets: [{ data: catsAnio.map(c => Math.round(porCatAnio[c])), backgroundColor: catsAnio.map(c => CAT_COLORS[c] || CHART_COLORS.muted), borderColor: CHART_COLORS.surface, borderWidth: 2 }],
   }
   const totalGastadoAnio = catsAnio.reduce((s, c) => s + porCatAnio[c], 0)
 
@@ -131,9 +131,9 @@ export default function Panel({ datos }) {
   const dolarComparisonData = {
     labels: mesesDolar.map(mesLabel),
     datasets: [
-      { label: 'Gastos (ARS)', data: gastosDolarMes, borderColor: 'var(--text)', backgroundColor: 'rgba(237,233,225,.06)', borderWidth: 2, tension: .3, fill: true, pointRadius: 2, yAxisID: 'y' },
+      { label: 'Gastos (ARS)', data: gastosDolarMes, borderColor: CHART_COLORS.text, backgroundColor: 'rgba(237,233,242,.12)', borderWidth: 2, tension: .3, fill: true, pointRadius: 2, yAxisID: 'y' },
       { label: 'Dólar oficial', data: oficialMes, borderColor: '#378ADD', borderWidth: 2, tension: .3, pointRadius: 2, yAxisID: 'y1', spanGaps: true },
-      { label: 'Dólar blue', data: blueMes, borderColor: 'var(--amber)', borderWidth: 2, tension: .3, pointRadius: 2, yAxisID: 'y1', spanGaps: true },
+      { label: 'Dólar blue', data: blueMes, borderColor: CHART_COLORS.amber, borderWidth: 2, tension: .3, pointRadius: 2, yAxisID: 'y1', spanGaps: true },
     ],
   }
 
@@ -298,8 +298,8 @@ export default function Panel({ datos }) {
               interaction: { mode: 'index', intersect: false },
               scales: {
                 x: { ticks: tickStyle, grid: { color: gridStyle.color } },
-                y:  { position: 'left',  ticks: { ...tickStyle, callback: fmtEje }, grid: { color: gridStyle.color }, title: { display: true, text: 'Gastos (ARS)', color: 'var(--muted)', font: { size: 10 } } },
-                y1: { position: 'right', ticks: { ...tickStyle, callback: v => '$' + v }, grid: { drawOnChartArea: false }, title: { display: true, text: 'Dólar ($/USD)', color: 'var(--muted)', font: { size: 10 } } },
+                y:  { position: 'left',  ticks: { ...tickStyle, callback: fmtEje }, grid: { color: gridStyle.color }, title: { display: true, text: 'Gastos (ARS)', color: CHART_COLORS.muted, font: { size: 10 } } },
+                y1: { position: 'right', ticks: { ...tickStyle, callback: v => '$' + v }, grid: { drawOnChartArea: false }, title: { display: true, text: 'Dólar ($/USD)', color: CHART_COLORS.muted, font: { size: 10 } } },
               },
               plugins: {
                 legend: { display: false },

@@ -223,7 +223,7 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
     <div style={{ animation: 'fadeUp .3s ease' }}>
       <div style={{ marginBottom: 28 }}>
         <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Escanear / Importar</h1>
-        <p style={{ color: '#5a5a5a', fontSize: 13 }}>Subí una foto y Claude detecta los movimientos, o importalos desde un archivo JSON</p>
+        <p style={{ color: 'var(--muted)', fontSize: 13 }}>Subí una foto y Claude detecta los movimientos, o importalos desde un archivo JSON</p>
       </div>
 
       {estado === ESTADOS.IDLE && (
@@ -231,22 +231,22 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
         <Card style={{ marginBottom: 14 }}>
           <input ref={inputRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={handleImagen} />
           <div onClick={() => inputRef.current.click()}
-            style={{ border: '2px dashed #2a2a2a', borderRadius: 10, padding: '3rem 2rem', textAlign: 'center', cursor: 'pointer', transition: 'border-color .15s' }}
-            onMouseEnter={e => e.currentTarget.style.borderColor = '#d4f060'}
-            onMouseLeave={e => e.currentTarget.style.borderColor = '#2a2a2a'}>
+            style={{ border: '2px dashed var(--border)', borderRadius: 10, padding: '3rem 2rem', textAlign: 'center', cursor: 'pointer', transition: 'border-color .15s' }}
+            onMouseEnter={e => e.currentTarget.style.borderColor = 'var(--accent)'}
+            onMouseLeave={e => e.currentTarget.style.borderColor = 'var(--border)'}>
             <div style={{ fontSize: 40, marginBottom: 12 }}>📷</div>
             <div style={{ fontSize: 15, fontWeight: 500, marginBottom: 6 }}>Tocá para sacar una foto</div>
-            <div style={{ fontSize: 12, color: '#5a5a5a' }}>o seleccioná una imagen de tu galería</div>
-            <div style={{ fontSize: 11, color: '#3a3a3a', marginTop: 8, fontFamily: "'IBM Plex Mono',monospace" }}>tickets · facturas · resúmenes de tarjeta</div>
+            <div style={{ fontSize: 12, color: 'var(--muted)' }}>o seleccioná una imagen de tu galería</div>
+            <div style={{ fontSize: 11, color: 'var(--hint)', marginTop: 8, fontFamily: "'IBM Plex Mono',monospace" }}>tickets · facturas · resúmenes de tarjeta</div>
           </div>
-          {ok === true && <div style={{ textAlign: 'center', marginTop: 16, color: '#52c98a', fontFamily: "'IBM Plex Mono',monospace", fontSize: 13 }}>✓ Movimientos guardados correctamente</div>}
+          {ok === true && <div style={{ textAlign: 'center', marginTop: 16, color: 'var(--green)', fontFamily: "'IBM Plex Mono',monospace", fontSize: 13 }}>✓ Movimientos guardados correctamente</div>}
         </Card>
 
         <Card>
-          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 10 }}>
+          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--muted)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 10 }}>
             Importar desde JSON
           </div>
-          <p style={{ fontSize: 12, color: '#5a5a5a', marginBottom: 14 }}>
+          <p style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 14 }}>
             Un archivo con una lista de movimientos (fecha, tipo, categoría, importe y descripción). Usá el ejemplo como modelo para armar el tuyo.
           </p>
           <input ref={inputJsonRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={handleImportarJSON} />
@@ -254,7 +254,7 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
             <Btn onClick={() => inputJsonRef.current.click()}>📂 Elegir archivo JSON</Btn>
             <Btn onClick={copiarEjemplo}>📋 Copiar ejemplo</Btn>
           </div>
-          {ok === 'ejemplo' && <div style={{ marginTop: 12, color: '#52c98a', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12 }}>✓ Ejemplo copiado al portapapeles</div>}
+          {ok === 'ejemplo' && <div style={{ marginTop: 12, color: 'var(--green)', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12 }}>✓ Ejemplo copiado al portapapeles</div>}
         </Card>
         </>
       )}
@@ -264,7 +264,7 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
           {preview && <img src={preview} alt="comprobante" style={{ width: '100%', maxHeight: 300, objectFit: 'contain', borderRadius: 8, marginBottom: 20 }} />}
           <div style={{ textAlign: 'center', padding: '1rem' }}>
             <Spinner />
-            <span style={{ fontSize: 13, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace" }}>Claude está leyendo todos los movimientos…</span>
+            <span style={{ fontSize: 13, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace" }}>Claude está leyendo todos los movimientos…</span>
           </div>
         </Card>
       )}
@@ -280,7 +280,7 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
 
           {/* Header */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#d4f060', letterSpacing: '.07em', textTransform: 'uppercase' }}>
+            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--accent)', letterSpacing: '.07em', textTransform: 'uppercase' }}>
             {movimientos.length} movimientos {origen === 'import' ? 'importados' : 'detectados'} — tildá los que querés guardar
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
@@ -291,29 +291,29 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
           </div>
 
           {comparado && !hayCoincidencias && (
-            <div style={{ fontSize: 12, color: '#52c98a', marginBottom: 14, fontFamily: "'IBM Plex Mono',monospace" }}>
+            <div style={{ fontSize: 12, color: 'var(--green)', marginBottom: 14, fontFamily: "'IBM Plex Mono',monospace" }}>
               ✓ Sin coincidencias contra lo ya cargado este mes.
             </div>
           )}
 
           {/* Edición masiva */}
-          <div style={{ background: '#1a1a1a', border: '1px solid #2a2a2a', borderRadius: 10, padding: '14px 16px', marginBottom: 14, display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
+          <div style={{ background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '14px 16px', marginBottom: 14, display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
           <div>
-            <div style={{ fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 4 }}>Aplicar fecha a todos</div>
+            <div style={{ fontSize: 10, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 4 }}>Aplicar fecha a todos</div>
           <input type="date" value={fechaMasiva}
             onChange={e => setFechaMasiva(e.target.value)}
-      style={{ background: '#2a2a2a', border: '1px solid #3a3a3a', borderRadius: 6, color: '#ede9e1', fontFamily: "'Syne',sans-serif", fontSize: 13, padding: '7px 10px' }}
+      style={{ background: 'var(--border)', border: '1px solid var(--hint)', borderRadius: 6, color: 'var(--text)', fontFamily: "'Syne',sans-serif", fontSize: 13, padding: '7px 10px' }}
     />
   </div>
   <div>
-    <div style={{ fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 4 }}>Prefijo descripción (máx. 10 car.)</div>
+    <div style={{ fontSize: 10, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 4 }}>Prefijo descripción (máx. 10 car.)</div>
     <input
       type="text"
       maxLength={10}
       value={prefijo}
       onChange={e => setPrefijo(e.target.value)}
       placeholder="ej: TC VISA"
-      style={{ background: '#2a2a2a', border: '1px solid #3a3a3a', borderRadius: 6, color: '#ede9e1', fontFamily: "'Syne',sans-serif", fontSize: 13, padding: '7px 10px', width: 140 }}
+      style={{ background: 'var(--border)', border: '1px solid var(--hint)', borderRadius: 6, color: 'var(--text)', fontFamily: "'Syne',sans-serif", fontSize: 13, padding: '7px 10px', width: 140 }}
     />
   </div>
   <Btn
@@ -334,10 +334,10 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
           {/* Aviso + grilla de posibles duplicados */}
           {hayCoincidencias && (
             <Card style={{ padding: '14px 16px', marginBottom: 14, borderColor: '#4a3a1a' }}>
-              <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#e0b84a', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 10 }}>
+              <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--amber)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 10 }}>
                 ⚠ Posibles duplicados (misma fecha y mismo importe que un movimiento ya cargado)
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 6 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: 10, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 6 }}>
                 <div>Se va a cargar</div>
                 <div>Ya existe en la base</div>
               </div>
@@ -347,23 +347,23 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
                 return (
                   <div key={i} style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, padding: '8px 0', borderTop: '1px solid #2a2419' }}>
                     <div style={{ fontSize: 12 }}>
-                      <span style={{ color: '#5a5a5a' }}>{m.fecha}</span>{' '}
+                      <span style={{ color: 'var(--muted)' }}>{m.fecha}</span>{' '}
                       <span>{m.descripcion || '(sin descripción)'}</span>{' '}
-                      <span style={{ color: '#f05c5c', fontFamily: "'IBM Plex Mono',monospace" }}>− ${Number(m.importe).toLocaleString('es-AR')}</span>
+                      <span style={{ color: 'var(--red)', fontFamily: "'IBM Plex Mono',monospace" }}>− ${Number(m.importe).toLocaleString('es-AR')}</span>
                     </div>
                     <div>
                       {matches.map((d, j) => (
                         <div key={j} style={{ fontSize: 12, marginBottom: j < matches.length - 1 ? 4 : 0 }}>
-                          <span style={{ color: '#5a5a5a' }}>{d.fecha}</span>{' '}
+                          <span style={{ color: 'var(--muted)' }}>{d.fecha}</span>{' '}
                           <span>{d.desc || '(sin descripción)'}</span>{' '}
-                          <span style={{ color: '#f05c5c', fontFamily: "'IBM Plex Mono',monospace" }}>− ${Number(d.importe).toLocaleString('es-AR')}</span>
+                          <span style={{ color: 'var(--red)', fontFamily: "'IBM Plex Mono',monospace" }}>− ${Number(d.importe).toLocaleString('es-AR')}</span>
                         </div>
                       ))}
                     </div>
                   </div>
                 )
               })}
-              <div style={{ fontSize: 11, color: '#5a5a5a', marginTop: 10 }}>
+              <div style={{ fontSize: 11, color: 'var(--muted)', marginTop: 10 }}>
                 Por eso vienen destildados en la lista de abajo. Si no son el mismo movimiento, tildalos para guardarlos igual.
               </div>
             </Card>
@@ -374,7 +374,7 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
             {movimientos.map((m, i) => (
               <div key={i} style={{
                 display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 12,
-                padding: '12px 16px', borderBottom: '1px solid #1e1e1e',
+                padding: '12px 16px', borderBottom: '1px solid var(--surface2)',
                 background: seleccionados[i] ? 'rgba(212,240,96,.03)' : 'transparent',
                 transition: 'background .15s'
               }}>
@@ -382,19 +382,19 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
                 <div onClick={() => toggleSeleccion(i)} style={{ cursor: 'pointer', paddingTop: 2 }}>
                   <div style={{
                     width: 18, height: 18, borderRadius: 4,
-                    border: `2px solid ${seleccionados[i] ? '#d4f060' : '#3a3a3a'}`,
-                    background: seleccionados[i] ? '#d4f060' : 'transparent',
+                    border: `2px solid ${seleccionados[i] ? 'var(--accent)' : 'var(--hint)'}`,
+                    background: seleccionados[i] ? 'var(--accent)' : 'transparent',
                     display: 'flex', alignItems: 'center', justifyContent: 'center',
                     transition: 'all .15s'
                   }}>
-                    {seleccionados[i] && <span style={{ fontSize: 11, color: '#0c0c0c', fontWeight: 700 }}>✓</span>}
+                    {seleccionados[i] && <span style={{ fontSize: 11, color: 'var(--bg)', fontWeight: 700 }}>✓</span>}
                   </div>
                 </div>
 
                 {/* Campos editables */}
                 <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr 1fr 1fr', gap: 8 }}>
                   <div>
-                    <div style={{ fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3 }}>Tipo</div>
+                    <div style={{ fontSize: 10, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3 }}>Tipo</div>
                     <select
                       value={m.tipo || 'gasto'}
                       onChange={e => {
@@ -403,45 +403,45 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
                         updateMovimiento(i, 'tipo', nuevoTipo)
                         if (!catsNuevas.includes(m.categoria)) updateMovimiento(i, 'categoria', '')
                       }}
-                      style={{ width: '100%', background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 5, color: m.tipo === 'ingreso' ? '#52c98a' : '#f05c5c', fontFamily: "'Syne',sans-serif", fontSize: 12, padding: '5px 8px' }}
+                      style={{ width: '100%', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 5, color: m.tipo === 'ingreso' ? 'var(--green)' : 'var(--red)', fontFamily: "'Syne',sans-serif", fontSize: 12, padding: '5px 8px' }}
                     >
                       <option value="gasto">Gasto</option>
                       <option value="ingreso">Ingreso</option>
                     </select>
                   </div>
                   <div>
-                    <div style={{ fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3, display: 'flex', alignItems: 'center', gap: 5 }}>
+                    <div style={{ fontSize: 10, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3, display: 'flex', alignItems: 'center', gap: 5 }}>
                       Fecha
-                      {coincidencias[i]?.length > 0 && <span title="Posible duplicado: ya existe un movimiento con esta fecha e importe" style={{ color: '#e0b84a' }}>⚠</span>}
+                      {coincidencias[i]?.length > 0 && <span title="Posible duplicado: ya existe un movimiento con esta fecha e importe" style={{ color: 'var(--amber)' }}>⚠</span>}
                     </div>
                     <input
                       type="date" value={m.fecha || today()}
                       onChange={e => updateMovimiento(i, 'fecha', e.target.value)}
-                      style={{ width: '100%', background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 5, color: '#ede9e1', fontFamily: "'Syne',sans-serif", fontSize: 12, padding: '5px 8px' }}
+                      style={{ width: '100%', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 5, color: 'var(--text)', fontFamily: "'Syne',sans-serif", fontSize: 12, padding: '5px 8px' }}
                     />
                   </div>
                   <div>
-                    <div style={{ fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3 }}>Importe</div>
+                    <div style={{ fontSize: 10, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3 }}>Importe</div>
                     <input
                       type="number" value={m.importe || ''}
                       onChange={e => updateMovimiento(i, 'importe', e.target.value)}
-                      style={{ width: '100%', background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 5, color: m.tipo === 'ingreso' ? '#52c98a' : '#f05c5c', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, padding: '5px 8px' }}
+                      style={{ width: '100%', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 5, color: m.tipo === 'ingreso' ? 'var(--green)' : 'var(--red)', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12, padding: '5px 8px' }}
                     />
                   </div>
                   <div>
-                    <div style={{ fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3 }}>Descripción</div>
+                    <div style={{ fontSize: 10, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3 }}>Descripción</div>
                     <input
                       type="text" value={m.descripcion || ''}
                       onChange={e => updateMovimiento(i, 'descripcion', e.target.value)}
-                      style={{ width: '100%', background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 5, color: '#ede9e1', fontFamily: "'Syne',sans-serif", fontSize: 12, padding: '5px 8px' }}
+                      style={{ width: '100%', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 5, color: 'var(--text)', fontFamily: "'Syne',sans-serif", fontSize: 12, padding: '5px 8px' }}
                     />
                   </div>
                   <div>
-                    <div style={{ fontSize: 10, color: '#5a5a5a', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3 }}>Categoría</div>
+                    <div style={{ fontSize: 10, color: 'var(--muted)', fontFamily: "'IBM Plex Mono',monospace", textTransform: 'uppercase', marginBottom: 3 }}>Categoría</div>
                     <select
                       value={m.categoria || ''}
                       onChange={e => updateMovimiento(i, 'categoria', e.target.value)}
-                      style={{ width: '100%', background: '#1e1e1e', border: '1px solid #2a2a2a', borderRadius: 5, color: '#ede9e1', fontFamily: "'Syne',sans-serif", fontSize: 12, padding: '5px 8px' }}
+                      style={{ width: '100%', background: 'var(--surface2)', border: '1px solid var(--border)', borderRadius: 5, color: 'var(--text)', fontFamily: "'Syne',sans-serif", fontSize: 12, padding: '5px 8px' }}
                     >
                       <option value="">—</option>
                       {(m.tipo === 'ingreso' ? CATS_INGRESO : CATS_GASTO).map(c => <option key={c}>{c}</option>)}
@@ -454,9 +454,9 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
                   <button
                     onClick={() => eliminarLinea(i)}
                     title="Quitar esta línea"
-                    style={{ background: 'transparent', border: 'none', color: '#5a5a5a', cursor: 'pointer', fontSize: 15, padding: '2px 4px', lineHeight: 1 }}
-                    onMouseEnter={e => e.currentTarget.style.color = '#f05c5c'}
-                    onMouseLeave={e => e.currentTarget.style.color = '#5a5a5a'}
+                    style={{ background: 'transparent', border: 'none', color: 'var(--muted)', cursor: 'pointer', fontSize: 15, padding: '2px 4px', lineHeight: 1 }}
+                    onMouseEnter={e => e.currentTarget.style.color = 'var(--red)'}
+                    onMouseLeave={e => e.currentTarget.style.color = 'var(--muted)'}
                   >×</button>
                 </div>
               </div>
@@ -467,12 +467,12 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
               <button
                 onClick={agregarLineaManual}
                 style={{
-                  background: 'transparent', border: '1px dashed #3a3a3a', borderRadius: 8,
-                  color: '#5a5a5a', cursor: 'pointer', fontSize: 12, padding: '8px 14px',
+                  background: 'transparent', border: '1px dashed var(--hint)', borderRadius: 8,
+                  color: 'var(--muted)', cursor: 'pointer', fontSize: 12, padding: '8px 14px',
                   fontFamily: "'Syne',sans-serif", width: '100%', transition: 'all .15s',
                 }}
-                onMouseEnter={e => { e.currentTarget.style.borderColor = '#d4f060'; e.currentTarget.style.color = '#d4f060' }}
-                onMouseLeave={e => { e.currentTarget.style.borderColor = '#3a3a3a'; e.currentTarget.style.color = '#5a5a5a' }}
+                onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--accent)'; e.currentTarget.style.color = 'var(--accent)' }}
+                onMouseLeave={e => { e.currentTarget.style.borderColor = 'var(--hint)'; e.currentTarget.style.color = 'var(--muted)' }}
               >
                 + Agregar línea manual
               </button>
@@ -481,13 +481,13 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
 
           {/* Resumen y botones */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 12 }}>
-            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: '#5a5a5a' }}>
+            <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 13, color: 'var(--muted)' }}>
               {selCount} de {movimientos.length} seleccionados ·{' '}
               {(() => {
                 const sel = movimientos.filter((_, i) => seleccionados[i])
                 const balance = sel.reduce((s, m) => s + (m.tipo === 'ingreso' ? 1 : -1) * parseFloat(m.importe || 0), 0)
                 return (
-                  <span style={{ color: balance >= 0 ? '#52c98a' : '#f05c5c' }}>
+                  <span style={{ color: balance >= 0 ? 'var(--green)' : 'var(--red)' }}>
                     {balance >= 0 ? '+' : '−'} ${Math.abs(balance).toLocaleString('es-AR', { maximumFractionDigits: 0 })}
                   </span>
                 )
@@ -504,18 +504,18 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
       )}
 
       {error && (
-        <div style={{ background: '#2a0f0f', border: '1px solid #3d1a1a', borderRadius: 8, padding: '12px 16px', marginTop: 12, fontSize: 13, color: '#f05c5c', fontFamily: "'IBM Plex Mono',monospace" }}>
+        <div style={{ background: '#2a0f0f', border: '1px solid #3d1a1a', borderRadius: 8, padding: '12px 16px', marginTop: 12, fontSize: 13, color: 'var(--red)', fontFamily: "'IBM Plex Mono',monospace" }}>
           {error}
         </div>
       )}
 
       {estado === ESTADOS.IDLE && (
         <Card style={{ marginTop: 16 }}>
-          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 12 }}>Tips para mejores resultados</div>
+          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: 'var(--muted)', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 12 }}>Tips para mejores resultados</div>
           {[['💡','Buena iluminación','Evitá sombras sobre el ticket'],['📐','Encuadre completo','Incluí todas las líneas del resumen'],['🔍','Texto nítido','Asegurate que todos los números se lean bien'],['💳','Capturas de pantalla','Funcionan perfecto para resúmenes digitales']].map(([icon,titulo,sub]) => (
             <div key={titulo} style={{ display: 'flex', gap: 12, marginBottom: 10, alignItems: 'flex-start' }}>
               <span style={{ fontSize: 18 }}>{icon}</span>
-              <div><div style={{ fontSize: 13, fontWeight: 500 }}>{titulo}</div><div style={{ fontSize: 12, color: '#5a5a5a' }}>{sub}</div></div>
+              <div><div style={{ fontSize: 13, fontWeight: 500 }}>{titulo}</div><div style={{ fontSize: 12, color: 'var(--muted)' }}>{sub}</div></div>
             </div>
           ))}
         </Card>
