@@ -12,7 +12,7 @@ import { ErrorBoundary } from './components/ErrorBoundary'
 
 const NAV = [
   { id: 'cargar',      label: 'Cargar',      icon: <IconPlus /> },
-  { id: 'scan',        label: 'Escanear',    icon: <IconCamera /> },
+  { id: 'scan',        label: 'Escanear / Importar', icon: <IconCamera /> },
   { id: 'panel',       label: 'Panel',       icon: <IconGrid /> },
   { id: 'movimientos', label: 'Movimientos', icon: <IconList /> },
   { id: 'servicios',   label: 'Servicios',   icon: <IconBell /> },
@@ -89,7 +89,7 @@ export default function App() {
           {page === 'cargar'      && <Cargar      datos={datos} onAgregar={agregar} />}
           {page === 'scan'        && <ScanTicket  onAgregar={agregar} datos={datos} />}
           {page === 'panel'       && <Panel        datos={datos} />}
-          {page === 'movimientos' && <Movimientos  datos={datos} onEliminar={eliminar} onEditar={editar} onImportar={importar} />}
+          {page === 'movimientos' && <Movimientos  datos={datos} onEliminar={eliminar} onEditar={editar} />}
           {page === 'servicios'   && <Servicios    {...serviciosApi} />}
           {page === 'analisis'    && <Analisis     datos={datos} presupuestos={presupuestos} onActualizarPresupuestos={actualizarPresupuestos} />}
           {page === 'config'      && <Config       onSync={sync} />}

@@ -14,7 +14,7 @@ function fmtEje(v) {
   return '$' + v
 }
 
-export default function Movimientos({ datos, onEliminar, onEditar, onImportar }) {
+export default function Movimientos({ datos, onEliminar, onEditar }) {
   const [filMes, setFilMes]   = useState('')
   const [filTipo, setFilTipo] = useState('')
   const [filCat, setFilCat]   = useState('')
@@ -103,19 +103,6 @@ export default function Movimientos({ datos, onEliminar, onEditar, onImportar })
     dl(JSON.stringify(datos, null, 2), `finanzas_${new Date().toISOString().slice(0,10)}.json`, 'application/json')
   }
 
-  function importJSON(e) {
-    const file = e.target.files[0]
-    if (!file) return
-    const r = new FileReader()
-    r.onload = ev => {
-      try {
-        const parsed = JSON.parse(ev.target.result)
-        onImportar(parsed)
-        alert(`Importados ${parsed.length} movimientos.`)
-      } catch { alert('Archivo inválido.') }
-    }
-    r.readAsText(file)
-  }
 
   function dl(content, name, type) {
     const a = document.createElement('a')
@@ -157,8 +144,6 @@ export default function Movimientos({ datos, onEliminar, onEditar, onImportar })
         <div style={{ marginLeft: 'auto', display: 'flex', gap: 8 }}>
           <Btn small onClick={exportCSV}>Exportar CSV</Btn>
           <Btn small onClick={exportJSON}>Exportar JSON</Btn>
-          <Btn small onClick={() => document.getElementById('inp-import').click()}>Importar</Btn>
-          <input type="file" id="inp-import" accept=".json" style={{ display: 'none' }} onChange={importJSON} />
         </div>
       </div>
 

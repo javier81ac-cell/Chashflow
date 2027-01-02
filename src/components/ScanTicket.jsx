@@ -40,7 +40,9 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
   const [guardando, setGuardando]   = useState(false)
   const [fechaMasiva, setFechaMasiva] = useState('')
   const [prefijo, setPrefijo]         = useState('')
+  const [origen, setOrigen]           = useState('scan') // 'scan' | 'import' — solo cambia el texto del encabezado
   const inputRef = useRef()
+  const inputJsonRef = useRef()
 
   function handleImagen(e) {
     const file = e.target.files[0]
@@ -49,9 +51,63 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
     reader.onload = async (ev) => {
       setPreview(ev.target.result)
       setError(''); setOk(false)
+      setOrigen('scan')
       await escanear(ev.target.result)
     }
     reader.readAsDataURL(file)
+  }
+
+  // Ejemplo de referencia para que Javier arme su propio archivo de importación.
+  // Sin "id": lo genera la app al guardar (handleGuardar), igual que al escanear.
+  const EJEMPLO_JSON = [
+    { fecha: '2027-01-02', tipo: 'gasto',   cat: 'Alimentación', importe: 5000,   desc: 'Verdulería' },
+    { fecha: '2027-01-02', tipo: 'ingreso', cat: 'Sueldo',       importe: 350000, desc: 'Haberes' },
+  ]
+
+  function copiarEjemplo() {
+    navigator.clipboard.writeText(JSON.stringify(EJEMPLO_JSON, null, 2))
+      .then(() => { setOk('ejemplo'); setTimeout(() => setOk(false), 2500) })
+      .catch(() => setError('No se pudo copiar al portapapeles.'))
+  }
+
+  function handleImportarJSON(e) {
+    const file = e.target.files[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      setError(''); setOk(false)
+      let parsed
+      try {
+        parsed = JSON.parse(ev.target.result)
+        if (!Array.isArray(parsed)) throw new Error()
+      } catch {
+        setError('El archivo no es un JSON válido (tiene que ser una lista de movimientos).')
+        return
+      }
+      // Mapea cat/desc (nombres del archivo) a categoria/descripcion (nombres internos
+      // que usa esta pantalla, compartidos con el flujo de escaneo).
+      const mapeados = parsed.map(it => ({
+        fecha: it.fecha || '',
+        tipo: it.tipo === 'ingreso' ? 'ingreso' : 'gasto',
+        categoria: it.cat || it.categoria || '',
+        importe: it.importe,
+        descripcion: it.desc || it.descripcion || '',
+      }))
+      const sinFechaOImporte = mapeados.some(m => !m.fecha || isNaN(parseFloat(m.importe)))
+      if (sinFechaOImporte) {
+        setError('Cada movimiento necesita al menos fecha e importe válidos.')
+        return
+      }
+      setOrigen('import')
+      const sel = {}
+      mapeados.forEach((m, i) => { sel[i] = buscarCoincidencias(m, datos).length === 0 })
+      setMovimientos(mapeados)
+      setSeleccionados(sel)
+      setPreview(null)
+      setEstado(ESTADOS.RESULTADO)
+    }
+    reader.readAsText(file)
+    e.target.value = '' // permite reimportar el mismo archivo si se corrige y se vuelve a elegir
   }
 
   async function escanear(dataUrl) {
@@ -120,7 +176,7 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
   	  await new Promise(r => setTimeout(r, 100))
   	  await onAgregar({ id: Date.now() + i * 1000, fecha: m.fecha, tipo: m.tipo || 'gasto', cat: m.categoria, importe: parseFloat(m.importe), desc: m.descripcion })
 }
-      setOk(true); setEstado(ESTADOS.IDLE); setPreview(null); setMovimientos([])
+      setOk(true); setEstado(ESTADOS.IDLE); setPreview(null); setMovimientos([]); setOrigen('scan')
       setTimeout(() => setOk(false), 3000)
     } catch (err) {
       setError(err.message)
@@ -128,7 +184,7 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
     setGuardando(false)
   }
 
-  function handleReintentar() { setEstado(ESTADOS.IDLE); setPreview(null); setMovimientos([]); setError('') }
+  function handleReintentar() { setEstado(ESTADOS.IDLE); setPreview(null); setMovimientos([]); setError(''); setOrigen('scan') }
 
   const selCount = Object.values(seleccionados).filter(Boolean).length
   const coincidencias = movimientos.map(m => buscarCoincidencias(m, datos))
@@ -137,12 +193,13 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
   return (
     <div style={{ animation: 'fadeUp .3s ease' }}>
       <div style={{ marginBottom: 28 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Escanear comprobante</h1>
-        <p style={{ color: '#5a5a5a', fontSize: 13 }}>Subí una foto y Claude detecta todos los movimientos automáticamente</p>
+        <h1 style={{ fontSize: 22, fontWeight: 600, marginBottom: 4 }}>Escanear / Importar</h1>
+        <p style={{ color: '#5a5a5a', fontSize: 13 }}>Subí una foto y Claude detecta los movimientos, o importalos desde un archivo JSON</p>
       </div>
 
       {estado === ESTADOS.IDLE && (
-        <Card>
+        <>
+        <Card style={{ marginBottom: 14 }}>
           <input ref={inputRef} type="file" accept="image/*" capture="environment" style={{ display: 'none' }} onChange={handleImagen} />
           <div onClick={() => inputRef.current.click()}
             style={{ border: '2px dashed #2a2a2a', borderRadius: 10, padding: '3rem 2rem', textAlign: 'center', cursor: 'pointer', transition: 'border-color .15s' }}
@@ -153,8 +210,24 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
             <div style={{ fontSize: 12, color: '#5a5a5a' }}>o seleccioná una imagen de tu galería</div>
             <div style={{ fontSize: 11, color: '#3a3a3a', marginTop: 8, fontFamily: "'IBM Plex Mono',monospace" }}>tickets · facturas · resúmenes de tarjeta</div>
           </div>
-          {ok && <div style={{ textAlign: 'center', marginTop: 16, color: '#52c98a', fontFamily: "'IBM Plex Mono',monospace", fontSize: 13 }}>✓ Movimientos guardados correctamente</div>}
+          {ok === true && <div style={{ textAlign: 'center', marginTop: 16, color: '#52c98a', fontFamily: "'IBM Plex Mono',monospace", fontSize: 13 }}>✓ Movimientos guardados correctamente</div>}
         </Card>
+
+        <Card>
+          <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#5a5a5a', letterSpacing: '.07em', textTransform: 'uppercase', marginBottom: 10 }}>
+            Importar desde JSON
+          </div>
+          <p style={{ fontSize: 12, color: '#5a5a5a', marginBottom: 14 }}>
+            Un archivo con una lista de movimientos (fecha, tipo, categoría, importe y descripción). Usá el ejemplo como modelo para armar el tuyo.
+          </p>
+          <input ref={inputJsonRef} type="file" accept=".json,application/json" style={{ display: 'none' }} onChange={handleImportarJSON} />
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Btn onClick={() => inputJsonRef.current.click()}>📂 Elegir archivo JSON</Btn>
+            <Btn onClick={copiarEjemplo}>📋 Copiar ejemplo</Btn>
+          </div>
+          {ok === 'ejemplo' && <div style={{ marginTop: 12, color: '#52c98a', fontFamily: "'IBM Plex Mono',monospace", fontSize: 12 }}>✓ Ejemplo copiado al portapapeles</div>}
+        </Card>
+        </>
       )}
 
       {estado === ESTADOS.SCANNING && (
@@ -179,7 +252,7 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
           {/* Header */}
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
             <div style={{ fontFamily: "'IBM Plex Mono',monospace", fontSize: 11, color: '#d4f060', letterSpacing: '.07em', textTransform: 'uppercase' }}>
-            {movimientos.length} movimientos detectados — tildá los que querés guardar
+            {movimientos.length} movimientos {origen === 'import' ? 'importados' : 'detectados'} — tildá los que querés guardar
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <Btn small onClick={() => { const s = {}; movimientos.forEach((_, i) => s[i] = true); setSeleccionados(s) }}>Todos</Btn>
