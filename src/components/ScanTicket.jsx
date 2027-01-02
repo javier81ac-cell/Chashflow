@@ -23,6 +23,8 @@ function comprimirImagen(dataUrl, maxWidth = 1600) {
 // Las fechas guardadas a veces vuelven del backend en formatos distintos (viejo bug de
 // autoconversión de Sheets), así que se normalizan ambas antes de comparar; el importe se
 // compara con una tolerancia chica para evitar falsos negativos por redondeo de punto flotante.
+// Se llama solo a pedido (botón "Comparar contra la base"), nunca automáticamente, y ya recibe
+// el subconjunto de datos ya filtrado al mes actual (ver compararContraBase).
 function buscarCoincidencias(m, datos) {
   const importe = parseFloat(m.importe)
   const fecha = normalizarFechaDisplay(m.fecha)
@@ -41,6 +43,8 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
   const [fechaMasiva, setFechaMasiva] = useState('')
   const [prefijo, setPrefijo]         = useState('')
   const [origen, setOrigen]           = useState('scan') // 'scan' | 'import' — solo cambia el texto del encabezado
+  const [comparado, setComparado]             = useState(false)
+  const [coincidenciasManual, setCoincidenciasManual] = useState([])
   const inputRef = useRef()
   const inputJsonRef = useRef()
 
@@ -100,9 +104,11 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
       }
       setOrigen('import')
       const sel = {}
-      mapeados.forEach((m, i) => { sel[i] = buscarCoincidencias(m, datos).length === 0 })
+      mapeados.forEach((_, i) => { sel[i] = true })
       setMovimientos(mapeados)
       setSeleccionados(sel)
+      setComparado(false)
+      setCoincidenciasManual([])
       setPreview(null)
       setEstado(ESTADOS.RESULTADO)
     }
@@ -124,17 +130,35 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
       const j = await r.json()
       if (!j.ok) { setError(j.error || 'Error al procesar.'); setEstado(ESTADOS.IDLE); return }
 
-      // Inicializar seleccionados: destildado por defecto si ya existe un movimiento
-      // con la misma fecha y el mismo importe (posible duplicado).
+      // Todas las líneas quedan tildadas por defecto. La detección de duplicados ya no es
+      // automática: se dispara a pedido con el botón "Comparar contra la base".
       const sel = {}
-      j.movimientos.forEach((m, i) => { sel[i] = buscarCoincidencias(m, datos).length === 0 })
+      j.movimientos.forEach((_, i) => { sel[i] = true })
       setMovimientos(j.movimientos)
       setSeleccionados(sel)
+      setComparado(false)
+      setCoincidenciasManual([])
       setEstado(ESTADOS.RESULTADO)
     } catch (err) {
       setError('Error: ' + err.message)
       setEstado(ESTADOS.IDLE)
     }
+  }
+
+  // Se ejecuta solo cuando Javier toca "Comparar contra la base", nunca solo. Compara contra
+  // los movimientos ya guardados del mes calendario actual (no contra toda la planilla), y
+  // destilda las líneas en las que encuentra una posible coincidencia.
+  function compararContraBase() {
+    const mesActual = today().slice(0, 7)
+    const datosDelMes = datos.filter(d => normalizarFechaDisplay(d.fecha).slice(0, 7) === mesActual)
+    const resultado = movimientos.map(m => buscarCoincidencias(m, datosDelMes))
+    setCoincidenciasManual(resultado)
+    setComparado(true)
+    setSeleccionados(prev => {
+      const next = { ...prev }
+      resultado.forEach((matches, i) => { if (matches.length) next[i] = false })
+      return next
+    })
   }
 
   function toggleSeleccion(i) {
@@ -151,6 +175,9 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
       setSeleccionados(sel => ({ ...sel, [nuevoIndex]: true }))
       return [...prev, { fecha: fechaMasiva || today(), tipo: 'gasto', importe: '', descripcion: '', categoria: '' }]
     })
+    // La lista cambió de tamaño: la comparación anterior (si la había) ya no corresponde índice a índice.
+    setComparado(false)
+    setCoincidenciasManual([])
   }
 
   function eliminarLinea(i) {
@@ -164,6 +191,8 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
       })
       return next
     })
+    setComparado(false)
+    setCoincidenciasManual([])
   }
 
   async function handleGuardar() {
@@ -176,7 +205,7 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
   	  await new Promise(r => setTimeout(r, 100))
   	  await onAgregar({ id: Date.now() + i * 1000, fecha: m.fecha, tipo: m.tipo || 'gasto', cat: m.categoria, importe: parseFloat(m.importe), desc: m.descripcion })
 }
-      setOk(true); setEstado(ESTADOS.IDLE); setPreview(null); setMovimientos([]); setOrigen('scan')
+      setOk(true); setEstado(ESTADOS.IDLE); setPreview(null); setMovimientos([]); setOrigen('scan'); setComparado(false); setCoincidenciasManual([])
       setTimeout(() => setOk(false), 3000)
     } catch (err) {
       setError(err.message)
@@ -184,11 +213,11 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
     setGuardando(false)
   }
 
-  function handleReintentar() { setEstado(ESTADOS.IDLE); setPreview(null); setMovimientos([]); setError(''); setOrigen('scan') }
+  function handleReintentar() { setEstado(ESTADOS.IDLE); setPreview(null); setMovimientos([]); setError(''); setOrigen('scan'); setComparado(false); setCoincidenciasManual([]) }
 
   const selCount = Object.values(seleccionados).filter(Boolean).length
-  const coincidencias = movimientos.map(m => buscarCoincidencias(m, datos))
-  const hayCoincidencias = coincidencias.some(c => c.length > 0)
+  const coincidencias = comparado ? coincidenciasManual : movimientos.map(() => [])
+  const hayCoincidencias = comparado && coincidencias.some(c => c.length > 0)
 
   return (
     <div style={{ animation: 'fadeUp .3s ease' }}>
@@ -255,10 +284,17 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
             {movimientos.length} movimientos {origen === 'import' ? 'importados' : 'detectados'} — tildá los que querés guardar
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
+              <Btn small onClick={compararContraBase}>🔍 Comparar contra la base</Btn>
               <Btn small onClick={() => { const s = {}; movimientos.forEach((_, i) => s[i] = true); setSeleccionados(s) }}>Todos</Btn>
               <Btn small onClick={() => setSeleccionados({})}>Ninguno</Btn>
             </div>
           </div>
+
+          {comparado && !hayCoincidencias && (
+            <div style={{ fontSize: 12, color: '#52c98a', marginBottom: 14, fontFamily: "'IBM Plex Mono',monospace" }}>
+              ✓ Sin coincidencias contra lo ya cargado este mes.
+            </div>
+          )}
 
           {/* Edición masiva */}
           <div style={{ background: '#1a1a1a', border: '1px solid #2a2a2a', borderRadius: 10, padding: '14px 16px', marginBottom: 14, display: 'flex', gap: 10, alignItems: 'flex-end', flexWrap: 'wrap' }}>
@@ -340,7 +376,7 @@ export default function ScanTicket({ onAgregar, datos = [] }) {
                 display: 'grid', gridTemplateColumns: 'auto 1fr auto', gap: 12,
                 padding: '12px 16px', borderBottom: '1px solid #1e1e1e',
                 background: seleccionados[i] ? 'rgba(212,240,96,.03)' : 'transparent',
-                opacity: seleccionados[i] ? 1 : 0.4, transition: 'all .15s'
+                transition: 'background .15s'
               }}>
                 {/* Checkbox */}
                 <div onClick={() => toggleSeleccion(i)} style={{ cursor: 'pointer', paddingTop: 2 }}>
